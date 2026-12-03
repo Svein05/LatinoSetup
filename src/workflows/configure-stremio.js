@@ -73,14 +73,15 @@ async function applyPrepared(state, services, progress) {
   if (stremioAddonSnapshot(fresh) !== stremioAddonSnapshot(setup.originalAddons)) {
     throw new Error('Los addons de tu cuenta cambiaron desde que iniciaste. Vuelve a conectar Stremio antes de continuar.');
   }
-  progress('Preparando AIOMetadata y verificando tus catálogos…');
+  progress('Preparando AIOMetadata y verificando tus catálogos…', { current: 2, total: 5 });
   const addons = await assembleAddons(state, services);
   const capacity = catalogCapacityVerdict(addons.reduce((total, addon) => total + homeCatalogs(addon.manifest).length, 0));
   if (!capacity.valid) throw new Error(capacity.error + ' Tu cuenta de Stremio no se modificó.');
+  progress('Verificando el orden y los addons de tu cuenta…', { current: 3, total: 5 });
   const latest = await services.readAddons(setup.session);
   if (stremioAddonSnapshot(latest) !== stremioAddonSnapshot(fresh)) throw new Error('La cuenta cambió durante la preparación. Vuelve a conectarla.');
   setup.pendingWrite = addons;
-  progress('Guardando el orden y los addons en Stremio…');
+  progress('Guardando el orden y los addons en Stremio…', { current: 4, total: 5 });
   try { await services.writeAddons(setup.session, addons); }
   catch (error) {
     if (error.outcome === 'rejected') {
@@ -89,6 +90,7 @@ async function applyPrepared(state, services, progress) {
     }
     throw new Error('No se pudo confirmar el guardado en Stremio. Puedes comprobar su estado sin repetir la escritura.', { cause: error });
   }
+  progress('Comprobando que Stremio guardó la configuración…', { current: 5, total: 5 });
   const confirmed = await services.readAddons(setup.session);
   if (!matchesStremioInstallation(confirmed, addons)) throw new Error('Stremio respondió, pero los addons guardados no coinciden. Vuelve a conectar para revisarlos.');
   return confirmed;
@@ -103,11 +105,11 @@ export async function configureStremio(state, services, progress = () => {}) {
   }
   if (state.stremio.completed) throw new Error('Esta configuración ya fue aplicada. Reconecta tu cuenta para iniciar otra.');
   state.stremio.completionId ||= crypto.randomUUID();
-  progress('Comprobando el estado de tu cuenta…');
+  progress('Comprobando el estado de tu cuenta…', { current: 1, total: 5 });
   const confirmed = await applyPrepared(state, services, progress);
   state.stremio.originalAddons = structuredClone(confirmed);
   state.stremio.pendingWrite = null;
   state.stremio.completed = true;
-  progress('Tu configuración está lista. Abre Stremio o sincroniza sus addons.');
+  progress('Tu configuración está lista. Abre Stremio o sincroniza sus addons.', { current: 5, total: 5, completed: true });
   await services.recordCompletion?.(state.stremio.completionId).catch(() => {});
 }

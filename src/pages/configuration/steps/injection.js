@@ -8,34 +8,7 @@ import {
   renderExecutionError,
 } from './injection-view.js';
 import { refreshStep7Summary } from './summary.js';
-
-function bindPasswordControls({ lifetime, root, state, onSync, notify }) {
-  const input = root.querySelector?.('#aioPassword');
-  const btnGen = root.querySelector?.('#btnGeneratePassword');
-
-  if (input) {
-    if (state.aiometadata?.password) input.value = state.aiometadata.password;
-    else if (input.value) state.aiometadata.password = input.value.trim();
-
-    const sync = () => {
-      state.aiometadata.password = input.value.trim();
-      onSync();
-    };
-
-    ['input', 'change', 'keyup', 'focus', 'blur'].forEach(evt => lifetime.on(input, evt, sync));
-    lifetime.on(input, 'paste', () => setTimeout(sync, 10));
-  }
-
-  if (btnGen && input) {
-    lifetime.on(btnGen, 'click', () => {
-      const random = `Latino-${crypto.randomUUID().replaceAll('-', '')}-${crypto.getRandomValues(new Uint32Array(1))[0]}`;
-      input.value = random;
-      state.aiometadata.password = random;
-      onSync();
-      notify?.('Contraseña aleatoria generada y configurada', 'info');
-    });
-  }
-}
+import { bindSetupPassword } from './setup-password.js';
 
 function bindManualCopyActions({ lifetime, root, state, actions }) {
   lifetime.on(root.querySelector?.('#btnCopyCollectionsJson'), 'click', async () => {
@@ -100,8 +73,6 @@ function bindExecutePipeline({ lifetime, root, state, actions }) {
     }
 
     renderExecutionProgress(root, { current: 1, total: 5, message: 'Conectando con servidores de AIOMetadata y Nuvio...' });
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Aprovisionando en Nuvio...</span>';
     actions.executePipeline?.();
   });
 }
@@ -117,7 +88,7 @@ export function mountInjectionStep({ state, actions, root = document } = {}) {
     actions.onUpdate?.();
   };
 
-  bindPasswordControls({ lifetime, root, state, onSync, notify: actions.notify });
+  bindSetupPassword({ lifetime, state, onSync, input: root.querySelector('#aioPassword'), generate: root.querySelector('#btnGeneratePassword') });
   bindManualCopyActions({ lifetime, root, state, actions });
   bindManualDownloadActions({ lifetime, root, state, actions });
   bindExecutePipeline({ lifetime, root, state, actions });

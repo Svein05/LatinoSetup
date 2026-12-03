@@ -13,7 +13,7 @@
           <!-- Columna Izquierda: Seguridad, Acciones y Consola -->
           <div class="lg:col-span-7 space-y-5">
             <!-- Clave Maestra de AIOMetadata -->
-            <div class="p-5 bg-white/[0.04] border border-white/[0.08] rounded-[22px] shadow-[var(--brillo-vidrio)] space-y-3">
+            <div data-setup-password class="p-5 bg-white/[0.04] border border-white/[0.08] rounded-[22px] shadow-[var(--brillo-vidrio)] space-y-3">
               <div class="flex justify-between items-center">
                 <label for="aioPassword" class="lat-label flex items-center gap-1.5">
                   <i class="fa-solid fa-shield-halved text-white/70"></i>
@@ -24,7 +24,7 @@
                 </button>
               </div>
               <div class="relative">
-                <input id="aioPassword" type="password" placeholder="Define una contraseña segura (mínimo 6 caracteres)" class="w-full px-4 py-3 pr-10 rounded-[16px] bg-white/[0.04] border border-white/[0.12] focus:outline-none focus:border-white/40 focus:ring-2 focus:ring-white/10 text-sm text-white placeholder:text-white/30 shadow-[var(--brillo-vidrio)] transition-all">
+                <input id="aioPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="Define una contraseña segura (mínimo 6 caracteres)" class="w-full px-4 py-3 pr-10 rounded-[16px] bg-white/[0.04] border border-white/[0.12] focus:outline-none focus:border-white/40 focus:ring-2 focus:ring-white/10 text-sm text-white placeholder:text-white/30 shadow-[var(--brillo-vidrio)] transition-all">
                 <button id="btnToggleAioPassword" type="button" class="btn-toggle-key absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white p-1 transition-colors cursor-pointer z-10" data-target="aioPassword" title="Mostrar contraseña">
                   <i class="fa-solid fa-eye-slash text-xs pointer-events-none"></i>
                 </button>
@@ -33,18 +33,18 @@
             </div>
 
             <!-- Contenedor de Estado de Inyección en Producción -->
-            <div id="injectionStatusContainer" class="hidden p-5 bg-white/[0.05] border border-white/[0.12] rounded-[22px] space-y-3 shadow-[var(--shadow-lift)]">
+            <div id="injectionStatusContainer" data-setup-status role="status" aria-live="polite" class="hidden p-5 bg-white/[0.05] border border-white/[0.12] rounded-[22px] space-y-3 shadow-[var(--shadow-lift)]">
               <div class="flex items-center justify-between">
-                <span id="injectionPhaseTitle" class="text-xs font-bold text-white flex items-center gap-2">
+                <span id="injectionPhaseTitle" data-setup-phase-title class="text-xs font-bold text-white flex items-center gap-2">
                   <i class="fa-solid fa-spinner fa-spin text-[#ffd479]"></i>
                   <span>Aprovisionando configuración...</span>
                 </span>
-                <span id="injectionPhaseStep" class="text-[11px] font-mono text-white/70">Fase 1 de 5</span>
+                <span id="injectionPhaseStep" data-setup-phase-step class="text-[11px] font-mono text-white/70">Fase 1 de 5</span>
               </div>
               <div class="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-                <div id="injectionProgressBar" class="bg-white h-1.5 rounded-full transition-all duration-300 w-1/5 shadow-sm"></div>
+                <div id="injectionProgressBar" data-setup-progress-bar class="bg-white h-1.5 rounded-full transition-all duration-300 w-1/5 shadow-sm"></div>
               </div>
-              <p id="injectionPhaseDetail" class="text-[11px] text-white/50">Iniciando comunicación con Nuvio y AIOMetadata...</p>
+              <p id="injectionPhaseDetail" data-setup-phase-detail class="text-[11px] text-white/50">Iniciando comunicación con Nuvio y AIOMetadata...</p>
             </div>
 
             <!-- Contenedor Modo Manual (Sin cuenta Nuvio) -->
@@ -81,7 +81,7 @@
             </div>
 
             <!-- Primary action precedes optional exports. -->
-            <button id="btnExecutePipeline" type="button" disabled class="lat-capsule-btn solid wizard-execute-action">
+            <button id="btnExecutePipeline" data-setup-execute type="button" disabled class="lat-capsule-btn solid wizard-execute-action">
               <i class="fa-solid fa-bolt"></i><span>Ejecutar configuración automática</span>
             </button>
             <details class="wizard-config-files">

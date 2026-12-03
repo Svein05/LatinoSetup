@@ -14,7 +14,7 @@
 .setup-stremio-brand>img:first-child { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 .setup-stremio-brand>img:last-child { width: 11rem; height: auto; object-fit: contain; }
 .stremio-login { max-width: 28rem; margin: 0 auto; }
-.stremio-login .lat-field,#stremioAddonPassword { padding: .75rem 1rem; }
+.stremio-login .lat-field { padding: .75rem 1rem; }
 .setup-nuvio-brand>img { width: 13rem; height: auto; }
 .stremio-catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
 .stremio-catalog-usage { flex: 1 1 18rem; min-width: 0; }
@@ -74,7 +74,6 @@
 .stremio-manager-option small { font-size: .65rem; color: rgb(255 255 255/.5); }
 .stremio-manager footer { padding-top: .75rem; border-top: 1px solid rgb(255 255 255/.08); }
 .stremio-manager footer span { font-size: .75rem; color: rgb(255 255 255/.6); }
-.stremio-finish-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap: 1.5rem; align-items: start; }
 .stremio-summary>div { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgb(255 255 255/.08); font-size: .8rem; }
 .stremio-summary dt { color: rgb(255 255 255/.5); }
 .stremio-summary dd { overflow-wrap: anywhere; text-align: right; min-width: 0; }

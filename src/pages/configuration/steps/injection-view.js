@@ -1,3 +1,4 @@
+import { renderSetupProgress, renderSetupSuccess, renderSetupError } from './setup-execution.js';
 import { renderDemoLock } from './demo-lock.js';
 export function updateStep7ExecuteButton(root, state) {
   const btn = root.querySelector?.('#btnExecutePipeline');
@@ -13,10 +14,15 @@ export function updateStep7ExecuteButton(root, state) {
   btn.style.display = 'flex';
 
   const hasPassword = Boolean(state.aiometadata?.password && state.aiometadata.password.length >= 6);
-  btn.disabled = !hasPassword;
+  btn.disabled = !hasPassword || Boolean(state.execution?.isRunning);
   btn.className = hasPassword
     ? 'lat-capsule-btn solid wizard-execute-action'
     : 'lat-capsule-btn solid wizard-execute-action opacity-40 cursor-not-allowed';
+  btn.classList.toggle('is-setup-complete', Boolean(state.execution?.isCompleted));
+  for (const id of ['#aioPassword', '#btnGeneratePassword']) {
+    const control = root.querySelector(id);
+    if (control) control.disabled = Boolean(state.execution?.isRunning);
+  }
   btn.title = hasPassword
     ? 'Ejecutar la inyección y configuración automática'
     : 'Ingresa o genera una contraseña maestra (mínimo 6 caracteres) para activar';
@@ -50,52 +56,14 @@ export function updateManualModeButtons(root, state) {
   renderDemoLock(root, state);
 }
 
-export function renderExecutionProgress(root, { current, total, message }) {
-  root.querySelector?.('#injectionStatusContainer')?.classList.remove('hidden');
-  const stepEl = root.querySelector?.('#injectionPhaseStep');
-  const barEl = root.querySelector?.('#injectionProgressBar');
-  const detailEl = root.querySelector?.('#injectionPhaseDetail');
-  if (stepEl) stepEl.innerText = `Fase ${current} de ${total}`;
-  if (barEl) barEl.style.width = `${(current / total) * 100}%`;
-  if (detailEl && message) detailEl.innerText = message;
+export function renderExecutionProgress(root, phase) {
+  renderSetupProgress(root.querySelector('#step-7') || root, phase);
 }
 
 export function renderExecutionSuccess(root, profileName = 'Principal') {
-  const btn = root.querySelector?.('#btnExecutePipeline');
-  if (btn) {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Configuración Lista (Re-ejecutar)</span>';
-  }
-  const title = root.querySelector?.('#injectionPhaseTitle');
-  if (title) title.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i><span class="text-emerald-400">¡Configuración inyectada con éxito!</span>';
-  const bar = root.querySelector?.('#injectionProgressBar');
-  if (bar) { bar.style.width = '100%'; bar.className = 'bg-emerald-500 h-1.5 rounded-full transition-all duration-300'; }
-  const detail = root.querySelector?.('#injectionPhaseDetail');
-  if (detail) {
-    detail.innerText = `Perfil "${profileName}" configurado y listo en tu app Nuvio.`;
-    detail.className = 'text-[11px] text-emerald-300 font-medium';
-  }
+  renderSetupSuccess(root.querySelector('#step-7') || root, `Perfil "${profileName}" configurado y listo en tu app Nuvio.`, { repeatable: true });
 }
 
-export function renderExecutionError(root, errorDetail) {
-  const btn = root.querySelector?.('#btnExecutePipeline');
-  if (btn) {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Configuración Lista (Re-ejecutar)</span>';
-  }
-  const title = root.querySelector?.('#injectionPhaseTitle');
-  if (title) title.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-400"></i><span class="text-rose-400 font-bold">Error durante la inyección</span>';
-  const bar = root.querySelector?.('#injectionProgressBar');
-  if (bar) bar.className = 'bg-rose-500 h-1.5 rounded-full transition-all duration-300';
-  const detail = root.querySelector?.('#injectionPhaseDetail');
-  if (detail) {
-    detail.innerHTML = `
-      <div class="mt-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl space-y-1.5">
-        <div class="flex items-center gap-2 text-rose-400 font-semibold text-xs"><i class="fa-solid fa-bug"></i><span>Detalle técnico del error:</span></div>
-        <p class="text-rose-200 text-xs font-mono break-words leading-relaxed select-text">${errorDetail}</p>
-      </div>
-      <p class="text-[11px] text-slate-400 mt-2">💡 Puedes reintentar o usar los botones de descarga manual.</p>
-    `;
-    detail.className = 'text-xs text-slate-300';
-  }
+export function renderExecutionError(root, message) {
+  renderSetupError(root.querySelector('#step-7') || root, message);
 }
