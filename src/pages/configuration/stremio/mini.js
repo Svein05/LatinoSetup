@@ -6,6 +6,7 @@ import { blockMarkup } from './catalog-markup.js';
 import { mountCatalogSorting } from './catalog-sorting.js';
 import { mountCatalogRename } from './catalog-rename.js';
 import { createCatalogMotion } from './catalog-motion.js';
+import { mountCatalogHelp } from './catalog-help.js';
 
 function toggleBlock(toggle, expanded) {
   const block = toggle.closest('[data-block-key]');
@@ -31,6 +32,7 @@ function renderCatalogUsage(view, selectedCount, availableCount, blocks) {
 
 export function mountMiniStremio({ state, root, lifetime, updateUI }) {
   const view = root.querySelector('#stremioCatalogStep');
+  mountCatalogHelp({ root, view, lifetime });
   let signature;
   let sorting;
   const expanded = new Set();
