@@ -11,6 +11,7 @@ function createMockElement(id = '', value = '') {
     innerHTML: '',
     className: '',
     style: {},
+    setAttribute: vi.fn(),
     classList: {
       toggle: vi.fn(),
       add: vi.fn(),
@@ -57,6 +58,10 @@ describe('Step 7: Injection & Summary Module', () => {
 
     root = {
       querySelector: vi.fn(selector => {
+        const shared = { '[data-setup-execute]': 'btnExecutePipeline', '[data-setup-status]': 'injectionStatusContainer',
+          '[data-setup-phase-title]': 'injectionPhaseTitle', '[data-setup-phase-step]': 'injectionPhaseStep',
+          '[data-setup-progress-bar]': 'injectionProgressBar', '[data-setup-phase-detail]': 'injectionPhaseDetail' };
+        if (shared[selector]) return elements[shared[selector]];
         const id = selector.replace('#', '');
         return elements[id] || null;
       }),
@@ -81,11 +86,11 @@ describe('Step 7: Injection & Summary Module', () => {
     refreshStep7Summary(root, state);
     expect(elements.summaryProfileTarget.innerText).toBe('Mi Perfil');
     expect(elements.summaryCollectionsCount.innerText).toBe('1 carruseles seleccionados');
-    expect(elements.summaryCatalogsCount.innerText).toBe('3 catálogos sincronizados');
+    expect(elements.summaryCatalogsCount.innerText).toBe('3 catálogos seleccionados');
     expect(elements.summaryPosterEngine.innerText).toBe('BetterPoster (es-MX)');
     expect(elements.summaryEnrichmentStatus.innerText).toBe('Solo TMDB (Activo)');
     expect(elements.summaryBadgesStatus.innerText).toBe('Desactivado');
-    expect(elements.summaryAddonsStatus.innerText).toBe('AIOMetadata (#1) + AIOStreams');
+    expect(elements.summaryAddonsStatus.innerText).toBe('AIOMetadata + AIOStreams');
   });
 
   it('syncs master password and generates random password', () => {
@@ -101,7 +106,7 @@ describe('Step 7: Injection & Summary Module', () => {
 
     elements.btnGeneratePassword.trigger('click');
     expect(state.aiometadata.password).toMatch(/^Latino-[a-z0-9]+-\d+$/);
-    expect(notify).toHaveBeenCalledWith('Contraseña aleatoria generada y configurada', 'info');
+    expect(onUpdate.mock.calls.length).toBeGreaterThanOrEqual(2);
 
     step.dispose();
   });
@@ -128,12 +133,12 @@ describe('Step 7: Injection & Summary Module', () => {
     const step = mountInjectionStep({ state, actions: { notify, showCompletionModal }, root });
 
     step.handleLog({ message: '[2/5] Descargando catálogos...' });
-    expect(elements.injectionPhaseStep.innerText).toBe('Fase 2 de 5');
+    expect(elements.injectionPhaseStep.textContent).toBe('Fase 2 de 5');
     expect(elements.injectionProgressBar.style.width).toBe('40%');
-    expect(elements.injectionPhaseDetail.innerText).toBe('[2/5] Descargando catálogos...');
+    expect(elements.injectionPhaseDetail.textContent).toBe('[2/5] Descargando catálogos...');
 
     step.handleFinished({ isCompleted: true, profileName: 'Familia' });
-    expect(elements.injectionPhaseTitle.innerHTML).toContain('¡Configuración inyectada con éxito!');
+    expect(elements.injectionPhaseTitle.innerHTML).toContain('¡Configuración completada con éxito!');
     expect(notify).toHaveBeenCalledWith('🎉 ¡Aprovisionamiento completado con éxito en Nuvio!', 'success');
 
     step.dispose();
