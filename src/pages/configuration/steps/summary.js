@@ -1,3 +1,4 @@
+import { renderSetupSummary, NUVIO_SUMMARY_ROWS, posterEngineLabel, addonsSummaryLabel, connectionSummaryLabel } from './setup-summary.js';
 import { getBadgePackById } from '../../../features/badges/index.js';
 import { getEnrichmentState } from '../../../features/wizard/index.js';
 
@@ -13,12 +14,6 @@ function countActiveFolders(collections = []) {
   return count;
 }
 
-function getPosterEngineLabel(engine) {
-  if (engine === 'betterposter') return 'BetterPoster (es-MX)';
-  if (engine === 'postersplus') return 'PostersPlus (Badges)';
-  return 'Nativo / Limpio';
-}
-
 function getEnrichmentLabel(preferences, apiKeys = {}) {
   const { tmdb: enr, mdblist: rat, mdblistMissingKey } = getEnrichmentState(preferences, apiKeys);
   if (mdblistMissingKey) return { text: enr ? 'TMDB activo · MDBList: falta clave' : 'MDBList: falta clave', active: enr };
@@ -28,16 +23,10 @@ function getEnrichmentLabel(preferences, apiKeys = {}) {
   return { text: 'Desactivados', active: false };
 }
 
-function getAddonsStatusLabel(profileAddons = [], aiostreams = {}) {
-  const extraCount = profileAddons.length;
-  const hasAioStreams = Boolean(aiostreams?.installed || profileAddons.some(a => a.isAioStreams));
-  if (hasAioStreams && extraCount === 1) return 'AIOMetadata (#1) + AIOStreams';
-  if (hasAioStreams) return `AIOMetadata (#1) + AIOStreams + ${extraCount - 1} más`;
-  if (extraCount > 0) return `AIOMetadata (#1) + ${extraCount} addons`;
-  return 'AIOMetadata (#1 principal)';
-}
-
 export function refreshStep7Summary(root, state) {
+  const connections = connectionSummaryLabel(state.connections?.accounts);
+  renderSetupSummary(root.querySelector('#step-7'), NUVIO_SUMMARY_ROWS.map(row => row.id === 'summaryConnections'
+    ? { ...row, hidden: !connections } : row));
   const targetEl = root.querySelector?.('#summaryProfileTarget');
   const countEl = root.querySelector?.('#summaryCollectionsCount');
   const catalogsEl = root.querySelector?.('#summaryCatalogsCount');
@@ -48,9 +37,8 @@ export function refreshStep7Summary(root, state) {
 
   const connectionsEl = root.querySelector('#summaryConnections');
   if (connectionsEl) {
-    const names = Object.values(state.connections?.accounts || {}).map(account => account.username);
-    connectionsEl.closest('[data-connections-summary]').hidden = !names.length;
-    connectionsEl.textContent = `${names.length} servicios · ${names.join(', ')}`;
+    connectionsEl.closest('[data-connections-summary]').hidden = !connections;
+    connectionsEl.textContent = connections;
   }
   const activeFolders = countActiveFolders(state.collections || []);
   let catalogsCount = 0;
@@ -63,8 +51,8 @@ export function refreshStep7Summary(root, state) {
 
   if (targetEl) targetEl.innerText = state.isManualMode ? 'Manual (Sin cuenta)' : (state.selectedProfileName || 'Perfil Principal');
   if (countEl) countEl.innerText = `${activeFolders} carruseles seleccionados`;
-  if (catalogsEl) catalogsEl.innerText = `${catalogsCount} catálogos sincronizados`;
-  if (posterEngineEl) posterEngineEl.innerText = getPosterEngineLabel(state.preferences?.posterEngine);
+  if (catalogsEl) catalogsEl.innerText = `${catalogsCount} catálogos seleccionados`;
+  if (posterEngineEl) posterEngineEl.innerText = posterEngineLabel(state.preferences?.posterEngine);
 
   if (enrichmentEl) {
     const enr = getEnrichmentLabel(state.preferences, state.apiKeys);
@@ -79,5 +67,5 @@ export function refreshStep7Summary(root, state) {
     badgesEl.className = `text-xs sm:text-sm ${enabled ? 'text-white' : 'text-white/40'} font-medium block truncate`;
   }
 
-  if (addonsEl) addonsEl.innerText = getAddonsStatusLabel(state.profileAddons, state.aiostreams);
+  if (addonsEl) addonsEl.innerText = addonsSummaryLabel(state.profileAddons, state.aiostreams);
 }

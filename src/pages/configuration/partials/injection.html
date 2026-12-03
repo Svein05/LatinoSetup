@@ -109,97 +109,9 @@
 
           </div>
 
-          <!-- Columna Derecha: Resumen Vertical de Configuración -->
+          <!-- Platform-specific values share one summary card. -->
           <div class="lg:col-span-5">
-            <div class="lat-card p-6 space-y-5 shadow-[var(--shadow-lift)] sticky top-28">
-              <div class="border-b border-white/[0.08] pb-3 flex items-center justify-between">
-                <h3 class="text-sm font-semibold text-white tracking-wide flex items-center gap-2">
-                  <i class="fa-solid fa-list-check text-[#ffd479]"></i>
-                  <span>Resumen de Configuración</span>
-                </h3>
-              </div>
-
-              <div class="space-y-4">
-                <!-- Item 1: Perfil Nuvio -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-user"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Perfil Nuvio</span>
-                    <span id="summaryProfileTarget" class="text-xs sm:text-sm text-white font-medium block truncate">Principal</span>
-                  </div>
-                </div>
-
-                <!-- Item 2: Colecciones Nativas -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-images"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Colecciones Nativas</span>
-                    <span id="summaryCollectionsCount" class="text-xs sm:text-sm text-white font-medium block truncate">26 carruseles seleccionados</span>
-                  </div>
-                </div>
-
-                <!-- Item 3: Catálogos AIOMetadata -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-server"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Catálogos AIOMetadata</span>
-                    <span id="summaryCatalogsCount" class="text-xs sm:text-sm text-white font-medium block truncate">148 catálogos sincronizados</span>
-                  </div>
-                </div>
-
-                <!-- Item 4: Motor de Pósters -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-film"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Motor de Pósters</span>
-                    <span id="summaryPosterEngine" class="text-xs sm:text-sm text-white font-medium block truncate">Nativo / Limpio</span>
-                  </div>
-                </div>
-
-                <!-- Item 5: Enriquecimiento -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Enriquecimiento</span>
-                    <span id="summaryEnrichmentStatus" class="text-xs sm:text-sm text-white font-medium block truncate">TMDB + MDBList (Activos)</span>
-                  </div>
-                </div>
-
-                <!-- Item 6: Badges de Streams -->
-                <div class="flex items-start gap-3.5 pb-3.5 border-b border-white/[0.04]">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-tags"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Badges de Streams</span>
-                    <span id="summaryBadgesStatus" class="text-xs sm:text-sm text-white/50 font-medium block truncate">Desactivado</span>
-                  </div>
-                </div>
-
-                <!-- Item 7: Addons del Perfil -->
-                <div class="flex items-start gap-3.5">
-                  <div class="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0 text-white/80 text-xs shadow-[var(--brillo-vidrio)]">
-                    <i class="fa-solid fa-cubes"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <span class="text-[10px] text-white/40 uppercase tracking-widest font-semibold block">Addons del Perfil</span>
-                    <span id="summaryAddonsStatus" class="text-xs sm:text-sm text-white/80 font-medium block truncate">AIOMetadata (#1)</span>
-                  </div>
-                </div>
-                <div data-connections-summary hidden class="flex items-center gap-3 pt-4 border-t border-white/[0.06]"><i class="fa-solid fa-link text-white/60" aria-hidden="true"></i><div><span class="text-[10px] text-white/40 uppercase">Conexiones</span><span id="summaryConnections" class="text-xs text-white block"></span></div></div>
-              </div>
-            </div>
+            <!-- @include "setup-summary.html" -->
           </div>
-
         </div>
       </div>

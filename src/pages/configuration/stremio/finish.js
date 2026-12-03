@@ -8,6 +8,9 @@ import { renderStremioFinish } from './finish-view.js';
 export function mountStremioFinish({ state, root, lifetime, execute }) {
   const view = root.querySelector('#stremioFinishStep');
   mountStremioExecutionControls(root, view);
+  const actions = view.querySelector('[data-setup-summary-actions]');
+  actions.append(view.querySelector('[data-stremio-instructions]')); actions.hidden = false;
+  view.querySelector('[data-setup-summary-rows]').setAttribute('data-stremio-summary', '');
   const password = view.querySelector('#stremioAddonPassword');
   const button = view.querySelector('[data-stremio-execute]');
   const render = () => renderStremioFinish(view, state);

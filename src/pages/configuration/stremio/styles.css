@@ -74,9 +74,6 @@
 .stremio-manager-option small { font-size: .65rem; color: rgb(255 255 255/.5); }
 .stremio-manager footer { padding-top: .75rem; border-top: 1px solid rgb(255 255 255/.08); }
 .stremio-manager footer span { font-size: .75rem; color: rgb(255 255 255/.6); }
-.stremio-summary>div { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgb(255 255 255/.08); font-size: .8rem; }
-.stremio-summary dt { color: rgb(255 255 255/.5); }
-.stremio-summary dd { overflow-wrap: anywhere; text-align: right; min-width: 0; }
 [data-setup-target=stremio] [data-nuvio-enrichment],[data-setup-target=stremio] [data-nuvio-badges] { display: none !important; }
 @media (max-width:480px) {
   .setup-platform { padding: 1.5rem 1rem; }

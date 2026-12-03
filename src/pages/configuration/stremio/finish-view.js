@@ -1,7 +1,7 @@
 import { isDemoSetup, DEMO_LOCK_MESSAGE } from '../../../shared/demo/setup.js';
-import { escapeHtml } from '../../../shared/ui/safe-markup.js';
-import { installedCatalogBlocks } from '../../../features/stremio-setup/index.js';
+import { stremioCatalogUsage } from '../../../features/stremio-setup/index.js';
 import { renderSetupSuccess } from '../steps/setup-execution.js';
+import { renderSetupSummary, posterEngineLabel, addonsSummaryLabel, connectionSummaryLabel } from '../steps/setup-summary.js';
 
 export function renderStremioFinish(view, state) {
   const password = view.querySelector('#stremioAddonPassword'), button = view.querySelector('[data-stremio-execute]');
@@ -21,13 +21,16 @@ export function renderStremioFinish(view, state) {
   const notice = view.querySelector('#stremioSetupDemoNotice');
   notice.hidden = !blocked;
   if (blocked) notice.textContent = DEMO_LOCK_MESSAGE;
-  const values = [
-    ['Cuenta', state.stremio.session?.email || 'Sin conectar'],
-    ['Catálogos', String((state.stremio.selected?.length || 0) + installedCatalogBlocks(state).reduce((total, block) => total + block.catalogs.length, 0))],
-    ['Metadatos', 'Español latino'],
-    ['Pósters', state.preferences.posterEngine === 'default' ? 'AIOMetadata' : state.preferences.posterEngine === 'betterposter' ? 'BetterPoster' : 'Poster+'],
-    ['Addons', `AIOMetadata + ${state.profileAddons.length}`],
-    ['Conexiones', Object.keys(state.connections.accounts).join(', ') || 'Ninguna'],
+  const usage = stremioCatalogUsage(state);
+  const connections = connectionSummaryLabel(state.connections.accounts);
+  const rows = [
+    { label: 'Cuenta Stremio', value: state.stremio.session?.email || 'Sin conectar', icon: 'fa-user' },
+    { label: 'Catálogos AIOMetadata', value: `${usage.metadata} catálogos seleccionados`, icon: 'fa-server' },
+    { label: 'Catálogos totales', value: `${usage.total} / ${usage.limit} listas`, icon: 'fa-list' },
+    { label: 'Metadatos', value: 'Español latino', icon: 'fa-language' },
+    { label: 'Motor de pósters', value: posterEngineLabel(state.preferences.posterEngine), icon: 'fa-film' },
+    { label: 'Addons', value: addonsSummaryLabel(state.profileAddons, state.aiostreams), icon: 'fa-cubes' },
   ];
-  view.querySelector('[data-stremio-summary]').innerHTML = values.map(([title, value]) => `<div><dt>${escapeHtml(title)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
+  if (connections) rows.push({ label: 'Conexiones', value: connections, icon: 'fa-link' });
+  renderSetupSummary(view, rows);
 }

@@ -43,6 +43,9 @@
       <div data-stremio-action><button type="button" data-stremio-execute disabled class="lat-capsule-btn solid wizard-execute-action"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Ejecutar configuración automática</span></button></div>
       <p class="text-xs text-white/50">El idioma de la interfaz, audio y subtítulos se elige desde cada aplicación de Stremio. Los metadatos del addon se preparan en español latino.</p>
     </div>
-    <div class="lg:col-span-5 lat-card p-6"><h3 class="font-semibold text-sm mb-4">Resumen de configuración</h3><dl data-stremio-summary class="stremio-summary"></dl><button type="button" data-stremio-instructions class="lat-capsule-btn glass w-full text-xs mt-5">Idioma y seguimiento por dispositivo</button></div>
+    <div class="lg:col-span-5">
+      <!-- @include "setup-summary.html" -->
+      <button type="button" data-stremio-instructions class="lat-capsule-btn glass w-full text-xs">Idioma y seguimiento por dispositivo</button>
+    </div>
   </div>
 </section>
