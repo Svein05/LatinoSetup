@@ -1,4 +1,4 @@
-import { availableStremioCatalogs, defaultStremioSelection, reconcileStremioSelection, selectedStremioCatalogs, orderedCatalogBlocks } from '../../../features/stremio-setup/index.js';
+import { availableStremioCatalogs, defaultStremioSelection, reconcileStremioSelection, selectedStremioCatalogs, orderedCatalogBlocks, stremioCatalogUsage, catalogCapacityVerdict } from '../../../features/stremio-setup/index.js';
 import { selectedConnectionCatalogs } from '../../../features/connections/index.js';
 import { mountStremioCatalogManager } from './manager.js';
 
@@ -6,6 +6,7 @@ import { blockMarkup } from './catalog-markup.js';
 import { mountCatalogSorting } from './catalog-sorting.js';
 import { mountCatalogRename } from './catalog-rename.js';
 import { createCatalogMotion } from './catalog-motion.js';
+import { mountCatalogHelp } from './catalog-help.js';
 
 function toggleBlock(toggle, expanded) {
   const block = toggle.closest('[data-block-key]');
@@ -15,22 +16,26 @@ function toggleBlock(toggle, expanded) {
   block.querySelector('.stremio-block-body').inert = !open;
 }
 
-function renderCatalogUsage(view, selectedCount, availableCount, blocks) {
-  const external = blocks.reduce((sum, block) => sum + block.catalogs.length, 0);
+function renderCatalogUsage(view, usage) {
   const count = view.querySelector('[data-stremio-count]');
   const selected = view.ownerDocument.createElement('strong');
-  selected.textContent = `${selectedCount} / ${availableCount} listas disponibles en AIOMetadata`;
+  selected.textContent = `${usage.total} / ${usage.limit} listas`;
   const total = view.ownerDocument.createElement('span');
-  total.textContent = `${selectedCount + external} listas en total · ${external} de otros addons`;
+  total.textContent = `${usage.metadata} de AIOMetadata · ${usage.external} de otros addons`;
   count.replaceChildren(selected, total);
   const meter = view.querySelector('[data-stremio-selection]');
-  meter.max = Math.max(availableCount, 1);
-  meter.value = selectedCount;
-  meter.setAttribute('aria-valuetext', `${selectedCount} de ${availableCount} listas disponibles en AIOMetadata`);
+  meter.max = usage.limit;
+  meter.value = Math.min(usage.total, usage.limit);
+  meter.setAttribute('aria-valuetext', `${usage.total} de ${usage.limit} listas permitidas por el asistente`);
+  const verdict = catalogCapacityVerdict(usage.total), error = view.querySelector('[data-stremio-capacity-error]');
+  error.hidden = verdict.valid;
+  error.textContent = verdict.valid ? '' : verdict.error;
+  view.querySelector('.stremio-catalog-usage').dataset.overLimit = String(!verdict.valid);
 }
 
 export function mountMiniStremio({ state, root, lifetime, updateUI }) {
   const view = root.querySelector('#stremioCatalogStep');
+  mountCatalogHelp({ root, view, lifetime });
   let signature;
   let sorting;
   const expanded = new Set();
@@ -51,7 +56,7 @@ export function mountMiniStremio({ state, root, lifetime, updateUI }) {
     const next = JSON.stringify([chosen, blocks, names, available.length]);
     if (signature === next) return;
     signature = next;
-    renderCatalogUsage(view, chosen.length, available.length, blocks);
+    renderCatalogUsage(view, stremioCatalogUsage(state));
     sorting?.clear();
     view.querySelector('[data-stremio-rows]').innerHTML = blocks.map((block, index) => blockMarkup(block, index, { chosen, names, expanded, blockCount: blocks.length })).join('');
     sorting?.refresh();

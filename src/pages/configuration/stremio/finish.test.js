@@ -3,17 +3,23 @@ import { mountStremioFinish } from './finish.js';
 import { validateWizardStep } from '../../../features/wizard/index.js';
 
 vi.mock('./instructions.js', () => ({ mountStremioInstructions: vi.fn() }));
+vi.mock('../steps/setup-controls.js', () => ({ mountStremioExecutionControls: vi.fn() }));
 
 function element() {
   const listeners = new Map();
   return { value: '', type: 'password', disabled: false, innerHTML: '', textContent: '',
-    classList: { toggle: vi.fn() }, setAttribute: vi.fn(),
+    style: {}, append: vi.fn(), classList: { toggle: vi.fn(), add: vi.fn(), remove: vi.fn() }, setAttribute: vi.fn(),
     trigger: event => listeners.get(event)?.(), listen: (event, handler) => listeners.set(event, handler) };
 }
 
 function fixture() {
   const nodes = Object.fromEntries(['#stremioAddonPassword', '[data-stremio-execute]', '[data-stremio-final-status]',
-    '[data-stremio-final-eye]', '[data-stremio-generate]', '[data-stremio-summary]', '[data-stremio-instructions]'].map(key => [key, element()]));
+    '[data-stremio-final-eye]', '[data-stremio-generate]', '[data-stremio-summary]', '[data-stremio-instructions]',
+    '[data-setup-summary-actions]', '#stremioSetupDemoNotice', '[data-setup-status]', '[data-setup-phase-title]',
+    '[data-setup-phase-step]', '[data-setup-progress-bar]'].map(key => [key, element()]));
+  nodes['[data-setup-execute]'] = nodes['[data-stremio-execute]'];
+  nodes['[data-setup-phase-detail]'] = nodes['[data-stremio-final-status]'];
+  nodes['[data-setup-summary-rows]'] = nodes['[data-stremio-summary]'];
   const state = { aiometadata: { password: '' }, preferences: { posterEngine: 'default' }, connections: { accounts: {} },
     profileAddons: [], stremio: { session: { email: 'synthetic@example.invalid' }, originalAddons: [], selected: [] },
     platformNavigation: { renderButtons: vi.fn() } };
@@ -60,4 +66,19 @@ it.each(['demo', 'completed', 'disconnected'])('never starts from a locked %s se
   if (mode === 'disconnected') f.state.stremio.session = null;
   f.edit('secret123'); expect(f.button.disabled).toBe(true);
   await f.button.trigger('click'); expect(f.execute).not.toHaveBeenCalled();
+});
+
+it('only presents completion after confirmed success and keeps the completed action locked', async () => {
+  const f = fixture(); f.edit('secret123');
+  f.execute.mockImplementation(async progress => {
+    progress('Comprobando', { current: 5, total: 5 });
+    expect(f.nodes['[data-setup-progress-bar]'].style.width).toBe('96%');
+    f.state.stremio.completed = true;
+    progress('Guardado confirmado', { current: 5, total: 5, completed: true });
+  });
+  await f.button.trigger('click');
+  expect(f.nodes['[data-setup-progress-bar]'].style.width).toBe('100%');
+  expect(f.button.classList.add).toHaveBeenCalledWith('is-setup-complete');
+  expect(f.button.disabled).toBe(true);
+  expect(f.button.innerHTML).toContain('Configuración lista');
 });

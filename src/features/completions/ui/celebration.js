@@ -11,8 +11,8 @@ function createStar(root) {
 }
 
 async function travel({ root, star, target, signal }) {
-  const bar = root.querySelector('#injectionProgressBar');
-  const source = visibleElement(bar) ? bar : root.activeElement;
+  const bar = [...root.querySelectorAll('[data-setup-progress-bar],#injectionProgressBar')].find(visibleElement);
+  const source = bar || (root.querySelector('[data-setup-status]:not(.hidden)') ? null : root.activeElement);
   if (!visibleElement(source)) return;
   if (bar === source) await waitForProgress(bar, signal);
   if (signal.aborted) return;

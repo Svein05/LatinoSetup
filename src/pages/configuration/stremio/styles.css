@@ -14,19 +14,21 @@
 .setup-stremio-brand>img:first-child { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 .setup-stremio-brand>img:last-child { width: 11rem; height: auto; object-fit: contain; }
 .stremio-login { max-width: 28rem; margin: 0 auto; }
-.stremio-login .lat-field,#stremioAddonPassword { padding: .75rem 1rem; }
+.stremio-login .lat-field { padding: .75rem 1rem; }
 .setup-nuvio-brand>img { width: 13rem; height: auto; }
 .stremio-catalog-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
 .stremio-catalog-usage { flex: 1 1 18rem; min-width: 0; }
 .stremio-catalog-usage>p { display: grid; gap: .3rem; font-size: .75rem; color: rgb(255 255 255/.6); }
 .stremio-catalog-usage strong { font-size: .85rem; font-weight: 600; color: rgb(255 255 255/.9); }
-.stremio-catalog-usage meter { display: block; width: min(100%,18rem); height: .5rem; margin-top: .5rem; accent-color: #ffd479; }
+.stremio-catalog-meter { display: flex; align-items: center; gap: .6rem; margin-top: .4rem; max-width: 20.5rem; }
+.stremio-catalog-meter>button { width: 1.75rem; height: 1.75rem; padding: 0; flex-shrink: 0; font-size: .75rem; }
+.stremio-catalog-usage meter { display: block; flex: 1; min-width: 0; height: .5rem; accent-color: #ffd479; }
 .stremio-catalog-usage meter::-webkit-meter-bar { background: rgb(255 255 255/.1); border: 0; border-radius: 1rem; }
 .stremio-catalog-usage meter::-webkit-meter-optimum-value { background: #ffd479; border-radius: 1rem; }
 .stremio-catalog-usage meter::-moz-meter-bar { background: #ffd479; border-radius: 1rem; }
-.stremio-catalog-usage details { margin-top: .45rem; font-size: .7rem; color: rgb(255 255 255/.55); }
-.stremio-catalog-usage summary { width: fit-content; cursor: pointer; }
-.stremio-catalog-usage details p { max-width: 28rem; margin-top: .4rem; line-height: 1.6; }
+.stremio-catalog-usage[data-over-limit=true] strong { color: #fca5a5; }
+.stremio-catalog-usage>[data-stremio-capacity-error] { color: #fca5a5; }
+.stremio-catalog-add:disabled { opacity: .35; cursor: not-allowed; }
 .stremio-catalog-blocks { display: grid; gap: 1rem; }
 .stremio-addon-logo { width: 2.25rem; height: 2.25rem; object-fit: contain; flex-shrink: 0; padding: .25rem; border-radius: .6rem; background: rgb(255 255 255/.06); border: 1px solid rgb(255 255 255/.1); }
 .stremio-catalog-block { border: 1px solid rgb(255 255 255/.12); border-radius: 16px; background: rgb(255 255 255/.025); min-width: 0; }
@@ -72,10 +74,6 @@
 .stremio-manager-option small { font-size: .65rem; color: rgb(255 255 255/.5); }
 .stremio-manager footer { padding-top: .75rem; border-top: 1px solid rgb(255 255 255/.08); }
 .stremio-manager footer span { font-size: .75rem; color: rgb(255 255 255/.6); }
-.stremio-finish-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap: 1.5rem; align-items: start; }
-.stremio-summary>div { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgb(255 255 255/.08); font-size: .8rem; }
-.stremio-summary dt { color: rgb(255 255 255/.5); }
-.stremio-summary dd { overflow-wrap: anywhere; text-align: right; min-width: 0; }
 [data-setup-target=stremio] [data-nuvio-enrichment],[data-setup-target=stremio] [data-nuvio-badges] { display: none !important; }
 @media (max-width:480px) {
   .setup-platform { padding: 1.5rem 1rem; }

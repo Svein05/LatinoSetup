@@ -1,4 +1,10 @@
+import { stremioCatalogUsage, catalogCapacityVerdict } from './capacity.js';
+
 export function validateStremioStep(step, state) {
+  if ([3, 6, 7].includes(step)) {
+    const capacity = catalogCapacityVerdict(stremioCatalogUsage(state).total);
+    if (!capacity.valid) return capacity;
+  }
   if (step === 1) return { valid: Boolean(state.stremio?.session), error: 'Conecta tu cuenta de Stremio para continuar.' };
   if (step === 2) return { valid: true };
   if (step === 3) return { valid: Boolean(state.stremio?.selected?.length), error: 'Selecciona al menos un catálogo.' };

@@ -79,33 +79,27 @@ it('clears an explicit rejection for a deliberate retry', async () => {
   expect(services.recordCompletion).not.toHaveBeenCalled();
 });
 
-it('blocks demos and oversized generated manifests before touching Stremio', async () => {
+it('blocks demos but does not impose SDK-only size budgets on account installation', async () => {
   const { state, services } = fixture();
   state.stremio.session.demo = true;
   await expect(configureStremio(state, services)).rejects.toThrow('Demostración');
   expect(services.readAddons).not.toHaveBeenCalled();
   state.stremio.session.demo = false;
   services.inspectManifest.mockResolvedValue({ manifest: { id: 'aiometadata', catalogs: [{ id: 'tmdb.trending', type: 'movie' }, { id: 'tmdb.trending', type: 'series' }], description: 'x'.repeat(9000) } });
-  await expect(configureStremio(state, services)).rejects.toThrow('8 KiB');
-  expect(services.writeAddons).not.toHaveBeenCalled();
+  await configureStremio(state, services);
+  expect(services.writeAddons).toHaveBeenCalledOnce();
 });
 
-it.each([8192, 8193])('checks the exact UTF-8 manifest boundary at %i bytes', async bytes => {
+it.each([8192, 8193, 20000])('preserves a %i-byte manifest with multibyte labels and a long descriptor URL', async bytes => {
   const { state, services } = fixture();
   const manifest = { id: 'aiometadata', catalogs: [{ id: 'tmdb.trending', type: 'series' }, { id: 'tmdb.trending', type: 'movie' }], description: 'á🎬' };
   const initialBytes = new TextEncoder().encode(JSON.stringify(manifest)).length;
   manifest.description += 'x'.repeat(bytes - initialBytes);
   services.inspectManifest.mockResolvedValue({ manifest });
   services.provisionMetadata.mockResolvedValue({ manifestUrl: `https://metadata.example/${'x'.repeat(300)}/manifest.json` });
-  if (bytes === 8192) {
-    await configureStremio(state, services);
-    expect(services.writeAddons).toHaveBeenCalledOnce();
-    expect(services.writeAddons.mock.calls[0][1][0].manifest).toEqual(manifest);
-  } else {
-    await expect(configureStremio(state, services)).rejects.toThrow('2 listas seleccionadas');
-    expect(services.writeAddons).not.toHaveBeenCalled();
-    expect(services.recordCompletion).not.toHaveBeenCalled();
-  }
+  await configureStremio(state, services);
+  expect(services.writeAddons).toHaveBeenCalledOnce();
+  expect(services.writeAddons.mock.calls[0][1][0].manifest).toEqual(manifest);
 });
 
 it.each(['movie', 'series'])('accepts AIOMetadata displayType suffixes for %s without rewriting their routing IDs', async type => {
@@ -166,4 +160,21 @@ it('keeps movie, channel and other catalogs from external addons separate from A
   await configureStremio(state, services);
   expect(services.inspectManifest).toHaveBeenCalledOnce();
   for (const addon of external) expect(services.writeAddons.mock.calls[0][1]).toContainEqual(addon);
+});
+
+it.each([98, 99])('checks %i protected external rows against actual prepared descriptors before writing', async externalRows => {
+  const { state, services, original } = fixture();
+  original.manifest.catalogs = Array.from({ length: externalRows }, (_, i) => ({ id: `external-${i}`, type: 'movie' }));
+  const progress = vi.fn();
+  if (externalRows === 99) {
+    await expect(configureStremio(state, services, progress)).rejects.toThrow('Hay 101 listas');
+    expect(services.writeAddons).not.toHaveBeenCalled();
+    expect(services.recordCompletion).not.toHaveBeenCalled();
+  } else {
+    await configureStremio(state, services, progress);
+    expect(services.writeAddons).toHaveBeenCalledOnce();
+    expect(progress.mock.calls.map(call => call[1]?.current)).toEqual([1, 2, 3, 4, 5, 5]);
+    expect(progress.mock.calls.at(-1)[1]).toMatchObject({ completed: true });
+    expect(services.writeAddons.mock.calls[0][1]).toContainEqual(original);
+  }
 });
