@@ -26,12 +26,8 @@ async function metadataDescriptor(state, services) {
   });
   const inspection = await services.inspectManifest({ manifestUrl: saved.manifestUrl });
   verifyCatalogs(inspection.manifest, payload.config.catalogs);
-  // Match the official SDK's UTF-8 manifest budget; URL and descriptor flags are not included.
-  const manifestBytes = new TextEncoder().encode(JSON.stringify(inspection.manifest)).length;
-  if (manifestBytes > 8192) {
-    const size = (manifestBytes / 1024).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    throw new Error(`El manifiesto de AIOMetadata ocupa ${size} KiB y supera el presupuesto de compatibilidad de 8 KiB (${payload.config.catalogs.length} listas seleccionadas). Quita algunas listas de AIOMetadata y vuelve a intentar. Las listas de otros addons no cuentan para este límite. Tu cuenta de Stremio no se modificó.`);
-  }
+  // SDK builder budgets do not establish limits for this direct account API flow.
+  // Preserve the provider manifest; account rejection and readback remain authoritative.
   return { transportUrl: saved.manifestUrl, manifest: inspection.manifest, flags: { official: false, protected: false } };
 }
 
