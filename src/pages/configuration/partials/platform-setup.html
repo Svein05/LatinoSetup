@@ -25,7 +25,8 @@
   <div class="stremio-catalog-toolbar">
     <div class="stremio-catalog-usage">
       <p data-stremio-count role="status" aria-live="polite" aria-atomic="true"></p>
-      <div class="stremio-catalog-meter"><meter data-stremio-selection min="0" max="1" value="0" aria-label="Listas seleccionadas de las disponibles en AIOMetadata"></meter><button type="button" data-stremio-limit class="lat-capsule-btn glass" aria-label="Información sobre las listas disponibles" title="Listas disponibles"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></div>
+      <div class="stremio-catalog-meter"><meter data-stremio-selection min="0" max="100" value="0" aria-label="Listas usadas del límite del asistente"></meter><button type="button" data-stremio-limit class="lat-capsule-btn glass" aria-label="Información sobre el límite de listas" title="Límite de listas"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></div>
+      <p data-stremio-capacity-error class="text-red-300 mt-2" role="alert" hidden></p>
     </div>
     <button type="button" data-stremio-manage class="lat-capsule-btn solid text-xs"><i class="fa-solid fa-plus" aria-hidden="true"></i> Añadir catálogos</button><button type="button" data-stremio-restore class="lat-capsule-btn glass text-xs">Restablecer</button>
   </div>

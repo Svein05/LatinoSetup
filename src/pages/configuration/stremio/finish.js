@@ -29,7 +29,7 @@ export function mountStremioFinish({ state, root, lifetime, execute }) {
     button.disabled = blocked || !validPassword || !state.stremio.session || Boolean(state.stremio.running || state.stremio.completed);
     button.classList.toggle('opacity-40', button.disabled);
     button.classList.toggle('cursor-not-allowed', button.disabled);
-    button.title = validPassword ? '' : 'Ingresa o genera una contraseña de al menos 6 caracteres para continuar.';
+    button.title = validPassword ? '' : state.validateStep(7).error;
     password.disabled = Boolean(state.stremio.running || state.stremio.pendingWrite);
     view.querySelector('[data-stremio-generate]').disabled = password.disabled;
     if (!state.stremio.running) button.innerHTML = `${blocked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> ' : ''}${state.stremio.completed ? 'Configuración aplicada' : state.stremio.pendingWrite ? 'Comprobar guardado anterior' : 'Aplicar configuración en Stremio'}`;

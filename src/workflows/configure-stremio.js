@@ -1,6 +1,6 @@
 import { assertRealSetup } from '../shared/demo/setup.js';
 import { prepareStremioMetadata } from './prepare-stremio-metadata.js';
-import { stremioAddonSnapshot, matchesStremioInstallation, orderStremioDescriptors } from '../features/stremio-setup/index.js';
+import { stremioAddonSnapshot, matchesStremioInstallation, orderStremioDescriptors, homeCatalogs, catalogCapacityVerdict } from '../features/stremio-setup/index.js';
 
 function verifyCatalogs(manifest, catalogs) {
   if (!manifest?.id || !Array.isArray(manifest.catalogs)) throw new Error('No se pudo verificar el manifiesto de AIOMetadata. No se modificó Stremio.');
@@ -75,6 +75,8 @@ async function applyPrepared(state, services, progress) {
   }
   progress('Preparando AIOMetadata y verificando tus catálogos…');
   const addons = await assembleAddons(state, services);
+  const capacity = catalogCapacityVerdict(addons.reduce((total, addon) => total + homeCatalogs(addon.manifest).length, 0));
+  if (!capacity.valid) throw new Error(capacity.error + ' Tu cuenta de Stremio no se modificó.');
   const latest = await services.readAddons(setup.session);
   if (stremioAddonSnapshot(latest) !== stremioAddonSnapshot(fresh)) throw new Error('La cuenta cambió durante la preparación. Vuelve a conectarla.');
   setup.pendingWrite = addons;

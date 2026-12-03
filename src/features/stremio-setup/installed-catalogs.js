@@ -1,14 +1,16 @@
 export const METADATA_BLOCK = 'setup:aiometadata';
 
+export function homeCatalogs(manifest) {
+  return (manifest?.catalogs || []).filter(catalog => !catalog.extraRequired?.length
+    && !(catalog.extra || []).some(extra => extra.isRequired && !extra.options?.length));
+}
+
 /** Stremio groups home catalogs by addon; required extras need a default option. */
 export function installedCatalogBlocks(state) {
-  return state.profileAddons.map(addon => {
+  return (state.profileAddons || []).map(addon => {
     const url = addon.manifest_url || addon.url;
-    const descriptor = state.stremio.originalAddons.find(item => item.transportUrl === url);
-    const catalogs = (descriptor?.manifest.catalogs || []).filter(catalog => {
-      if (catalog.extraRequired?.length) return false;
-      return !(catalog.extra || []).some(extra => extra.isRequired && !extra.options?.length);
-    });
+    const descriptor = (state.stremio?.originalAddons || []).find(item => item.transportUrl === url);
+    const catalogs = homeCatalogs(descriptor?.manifest);
     return { key: url, title: addon.name || descriptor?.manifest.name || 'Addon', logo: addon.logo || descriptor?.manifest.logo, catalogs };
   }).filter(block => block.key && block.catalogs.length);
 }

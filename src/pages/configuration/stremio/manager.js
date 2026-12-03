@@ -1,6 +1,6 @@
 import { manageDialog } from '../../../shared/ui/dialog-accessibility.js';
 import { escapeHtml } from '../../../shared/ui/safe-markup.js';
-import { catalogKey } from '../../../features/stremio-setup/index.js';
+import { catalogKey, stremioCatalogUsage } from '../../../features/stremio-setup/index.js';
 
 export function mountStremioCatalogManager({ root, lifetime, state, catalogs, changed }) {
   const modal = root.createElement('div');
@@ -17,17 +17,19 @@ export function mountStremioCatalogManager({ root, lifetime, state, catalogs, ch
     const query = input.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const available = catalogs();
     const selected = new Set(state.stremio.selected);
+    const usage = stremioCatalogUsage(state);
     const filtered = available.filter(item => !selected.has(catalogKey(item)) && (group === 'Todos' || item.group === group)
       && `${item.title} ${item.group} ${item.folder || ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(query));
     modal.querySelector('[data-options]').innerHTML = filtered.map(item => `<div class="stremio-manager-option"><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.folder || item.group)} · ${item.type === 'movie' ? 'Películas' : item.type === 'series' ? 'Series' : 'Anime'}</small></span><button type="button" data-catalog-add="${escapeHtml(catalogKey(item))}" class="stremio-catalog-add" aria-label="Añadir ${escapeHtml(item.title)}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>`).join('') || '<p class="text-sm text-white/60 p-4">No quedan catálogos por añadir con este filtro.</p>';
-    modal.querySelector('[data-count]').textContent = `${available.filter(item => selected.has(catalogKey(item))).length} / ${available.length} disponibles en AIOMetadata`;
+    modal.querySelectorAll('[data-catalog-add]').forEach(button => { button.disabled = usage.total >= usage.limit; });
+    modal.querySelector('[data-count]').textContent = `${usage.total} / ${usage.limit} listas · ${available.length} opciones de AIOMetadata${usage.total >= usage.limit ? ' · Quita listas para añadir otras.' : ''}`;
     modal.querySelector('[data-filters]').innerHTML = ['Todos', ...new Set(available.map(item => item.group))].map(name => `<button type="button" data-group="${escapeHtml(name)}" aria-pressed="${name === group}">${escapeHtml(name === 'Ahora en Nuvio' ? 'Para descubrir' : name)}</button>`).join('');
   };
   const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); opener?.focus({ preventScroll: true }); };
   lifetime.on(modal, 'click', event => {
     if (event.target === modal || event.target.closest('[data-close]')) close();
     const add = event.target.closest('[data-catalog-add]');
-    if (add && !state.stremio.selected.includes(add.dataset.catalogAdd)) {
+    if (add && !add.disabled && stremioCatalogUsage(state).total < stremioCatalogUsage(state).limit && !state.stremio.selected.includes(add.dataset.catalogAdd)) {
       const position = [...modal.querySelectorAll('[data-catalog-add]')].indexOf(add);
       state.stremio.selected.push(add.dataset.catalogAdd); changed(); render();
       const buttons = [...modal.querySelectorAll('[data-catalog-add]')];

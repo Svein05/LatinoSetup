@@ -26,6 +26,9 @@
 .stremio-catalog-usage meter::-webkit-meter-bar { background: rgb(255 255 255/.1); border: 0; border-radius: 1rem; }
 .stremio-catalog-usage meter::-webkit-meter-optimum-value { background: #ffd479; border-radius: 1rem; }
 .stremio-catalog-usage meter::-moz-meter-bar { background: #ffd479; border-radius: 1rem; }
+.stremio-catalog-usage[data-over-limit=true] strong { color: #fca5a5; }
+.stremio-catalog-usage>[data-stremio-capacity-error] { color: #fca5a5; }
+.stremio-catalog-add:disabled { opacity: .35; cursor: not-allowed; }
 .stremio-catalog-blocks { display: grid; gap: 1rem; }
 .stremio-addon-logo { width: 2.25rem; height: 2.25rem; object-fit: contain; flex-shrink: 0; padding: .25rem; border-radius: .6rem; background: rgb(255 255 255/.06); border: 1px solid rgb(255 255 255/.1); }
 .stremio-catalog-block { border: 1px solid rgb(255 255 255/.12); border-radius: 16px; background: rgb(255 255 255/.025); min-width: 0; }
