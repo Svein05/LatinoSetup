@@ -1,8 +1,10 @@
 import { performAccountUndo } from './account-undo.js';
 import { saveAccountChanges } from '../../workflows/save-account-changes.js';
 import { updateProfileHeader } from './account-profiles.js';
+import { createAccountSaveStatus } from './save-status.js';
 
 export function createAccountActions({ root, state, deps, notify, updateUI, getSections }) {
+  const progress = createAccountSaveStatus(root);
   const handleUndo = () => {
     if (state.isSaving) return;
     performAccountUndo(state, { notify, updateUI, renderAddons: () => getSections()?.addons.render(),
@@ -13,7 +15,7 @@ export function createAccountActions({ root, state, deps, notify, updateUI, getS
     updateMetadataConfiguration: deps.updateMetadataConfiguration,
     resolveOwnerInstanceUrl: deps.resolveOwnerInstanceUrl,
     avatarService: { resolvePublicUrl: deps.resolveAvatarCdnUrl, recordUsage: deps.recordAvatarUsage },
-    ui: { notify, onSavingStateChange: updateUI,
+    ui: { notify, progress, onSavingStateChange: updateUI,
       updateAvatarUI: () => {
         updateProfileHeader(root, state, deps.resolveAvatarCdnUrl || (u => u)); getSections()?.avatars.render();
       },

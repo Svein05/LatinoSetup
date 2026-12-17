@@ -32,6 +32,6 @@ for (const blockedStorage of [false, true]) {
       await expect(page.locator('.github-stars-count').first()).toHaveAttribute('data-source', 'cache');
       expect(requests).toBe(1);
     }
-    await expect(page.locator('footer a.app-version-badge')).toHaveAttribute('href', 'https://github.com/Svein05/NuvioLatinoSetup/releases');
+    await expect(page.locator('footer a.app-version-badge')).toHaveAttribute('href', 'https://github.com/Svein05/LatinoSetup/releases');
   });
 }

@@ -1,8 +1,8 @@
 {
-  "name": "nuvio-latino-setup",
+  "name": "latino-setup",
   "version": "1.10.0",
-  "description": "Nuvio & AIOMetadata Auto-Setup Wizard (Edición Latino)",
-  "repository": "https://github.com/Svein05/NuvioLatinoSetup",
+  "description": "Asistente de AIOMetadata en español latino para Nuvio y Stremio",
+  "repository": "https://github.com/Svein05/LatinoSetup",
   "license": "MIT",
   "author": "Svein05",
   "releaseDate": "2026-11-06"

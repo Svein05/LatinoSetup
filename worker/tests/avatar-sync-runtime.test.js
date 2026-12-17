@@ -123,6 +123,10 @@ it('renames a collection, copies its subtree and resolves recognizable old avata
   const external = 'https://example.invalid/avatar.webp';
   const resolved = await mf.dispatchFetch('https://worker.invalid/api/avatars/resolve', { method: 'POST', body: JSON.stringify({ urls: [original, external] }) });
   const data = await resolved.json(); expect(JSON.stringify(data)).toContain('/Style/Renamed/Hero.webp'); expect(JSON.stringify(data)).not.toContain('example.invalid');
+  const legacyCdn = 'https://cdn.jsdelivr.net/gh/Svein05/NuvioLatinoSetup@main/assets/profile_icons/Style/Renamed/Hero.webp';
+  const current = await mf.dispatchFetch('https://worker.invalid/api/avatars/resolve', { method: 'POST', body: JSON.stringify({ urls: [legacyCdn] }) });
+  expect((await current.json()).items).toEqual([{ original: legacyCdn,
+    resolved: expect.stringContaining('https://raw.githubusercontent.com/Svein05/LatinoSetup/main/assets/profile_icons/Style/Renamed/Hero.webp') }]);
 }, 20000);
 it('records an outbox job before the source write and refuses publication when persistence fails', async () => {
   const server = createSyntheticGitHub({ target: baseline }), { mf, stub } = await runtime(server);

@@ -50,7 +50,7 @@ export function createAccountAvatars({ root, state, services, lifetime, notify, 
   });
   lifetime.on(root.getElementById?.('btnCloseFranchisesModal'), 'click', closeFranchises);
   lifetime.on(root.getElementById?.('btnRefreshAvatarsCatalog'), 'click', () => refresh(true));
-  setupAvatarUrlConfirmModal({ root, onConfirm: select, showToast: notify });
+  setupAvatarUrlConfirmModal({ root, onConfirm: select, showToast: notify, signal: lifetime.signal });
   const refresh = createAvatarRefresh({ state, services, lifetime, root, notify, render });
   return { render, refresh: force => { started = true; return refresh(force); } };
 }

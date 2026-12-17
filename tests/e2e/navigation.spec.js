@@ -37,6 +37,7 @@ for (const pathname of ['/configuration/', '/account/']) {
     await isolateExternalServices(page);
     await page.goto(pathname);
     if (pathname === '/configuration/') await page.locator('[data-setup-platform="nuvio"]').click();
+    else await page.getByRole('button', { name: 'Seleccionar Nuvio' }).click();
     const button = page.locator('.btn-toggle-key:visible').first();
     const target = await button.getAttribute('data-target');
     const input = page.locator(`[id="${target}"]`);

@@ -24,9 +24,9 @@ export {
 function buildAddonRowHtml(addon, idx, isFirst, isLast) {
   const isEnabled = addon.enabled !== false;
   return `
-    <div class="account-addon-card group" data-index="${idx}">
+    <div class="account-addon-card group" data-index="${idx}" ${addon.pinned ? 'data-addon-pinned' : ''}>
       <div class="account-addon-identity">
-        <i class="fa-solid fa-grip-vertical text-white/20 hover:text-white/60 cursor-grab active:cursor-grabbing sortable-drag-handle p-1"></i>
+        <i class="fa-solid ${addon.pinned ? 'fa-lock' : 'fa-grip-vertical sortable-drag-handle'} text-white/20 hover:text-white/60 cursor-grab active:cursor-grabbing p-1"></i>
         <span class="account-addon-logo"><img data-image-fallback="addon" data-addon-manifest="${escapeHtml(addon.manifest_url || addon.url || '')}" src="${escapeHtml(safeImageUrl(addon.logo, '/assets/icons/addon-placeholder.svg'))}" alt=""></span>
         <div class="min-w-0 flex-1">
           <h5 class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(addon.name)}</h5>
@@ -57,7 +57,7 @@ export function renderAddonsSection(state, { root = document, onEditAddon, onDel
     return;
   }
 
-  container.innerHTML = addons.map((addon, idx) => buildAddonRowHtml(addon, idx, idx === 0, idx === addons.length - 1)).join('');
+  container.innerHTML = addons.map((addon, idx) => buildAddonRowHtml({ ...addon, stremioAccount: state.platform === 'stremio' }, idx, idx === 0 || (idx === 1 && addons[0]?.pinned), idx === addons.length - 1)).join('');
 
   container.querySelectorAll('.btn-edit-addon').forEach(btn => {
     btn.addEventListener('click', () => onEditAddon?.(Number(btn.dataset.index)));

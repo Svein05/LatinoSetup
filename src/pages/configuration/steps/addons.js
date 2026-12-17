@@ -1,7 +1,9 @@
 import { mountDisclosure } from '../../../shared/ui/disclosure/mount.js';
 import { createLifetime } from '../../../shared/ui/lifetime.js';
 import { isAioMetadataAddon } from '../../../features/addons/index.js';
+import { installedCatalogBlocks } from '../../../features/stremio-setup/index.js';
 import { renderAddonsContainer } from './addons-view.js';
+import { createAddonMoveAction } from './addon-order-warning.js';
 import { cleanManifestUrl, fetchManifestInfo, enrichProfileAddons } from './addons-manifest.js';
 import {
   syncDebridModalInputs,
@@ -129,8 +131,10 @@ export function mountAddonsStep({ state, actions, root = document } = {}) {
   let draft = null;
 
   const render = () => {
-    renderAddonsContainer(root, { addons: state.profileAddons, aioDebrids: state.aiostreams?.debrids });
-    enrichProfileAddons(state.profileAddons, { cache, onUpdate: () => renderAddonsContainer(root, { addons: state.profileAddons, aioDebrids: state.aiostreams?.debrids }) });
+    const present = () => renderAddonsContainer(root, { addons: state.profileAddons, aioDebrids: state.aiostreams?.debrids,
+      catalogUrls: state.targetApplication === 'stremio' ? new Set(installedCatalogBlocks(state).map(block => block.key)) : undefined });
+    present();
+    enrichProfileAddons(state.profileAddons, { cache, onUpdate: present });
   };
 
   const openAdd = (url = '') => {
@@ -162,7 +166,7 @@ export function mountAddonsStep({ state, actions, root = document } = {}) {
 
   return {
     render, openAddModal: openAdd, closeAddAddonModal: () => toggleModal(root.querySelector?.('#modalAddAddon'), false),
-    moveAddon: (idx, dir) => { state.moveAddon(idx, dir); render(); },
+    moveAddon: createAddonMoveAction({ root, state, lifetime, render }),
     removeAddon: idx => {
       pendingDeleteIndex = idx;
       const nameEl = root.querySelector?.('#deleteAddonTargetName');

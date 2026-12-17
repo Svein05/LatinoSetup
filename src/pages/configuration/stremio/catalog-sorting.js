@@ -1,3 +1,5 @@
+import { applyCatalogAddonOrder } from '../../../features/stremio-setup/index.js';
+
 /** Reuse the existing Sortable runtime; arrows remain available for keyboard input. */
 export function mountCatalogSorting({ view, state, lifetime, changed }) {
   let instances = [];
@@ -20,7 +22,7 @@ export function mountCatalogSorting({ view, state, lifetime, changed }) {
         onMove: event => !event.related?.hasAttribute('data-block-pinned'),
         onEnd: event => {
           if (event.oldIndex === event.newIndex) return;
-          state.stremio.addonOrder = [...event.to.children].map(node => node.dataset.blockKey);
+          applyCatalogAddonOrder(state, [...event.to.children].map(node => node.dataset.blockKey));
           changed();
         },
       });

@@ -5,13 +5,15 @@ test('profile creation selects Svein, opens the catalog, types a name and select
   await openLanding(page);
   const scene = page.locator('[data-scene="profile"]');
   await revealChapter(page, 'profile', .03);
+  await expect(scene).toHaveAttribute('data-platform-preview', 'choice');
   await expect(scene).toHaveAttribute('data-profile-state', 'svein');
   await expect(scene.getByText('Elige el perfil')).toHaveCount(1);
-  await revealChapter(page, 'profile', .22);
+  await revealChapter(page, 'profile', .376);
+  await expect(scene).toHaveAttribute('data-platform-preview', 'nuvio');
   await expect(scene.locator('.profile-modal-scrim')).toHaveCSS('opacity', '1');
-  await revealChapter(page, 'profile', .31);
+  await revealChapter(page, 'profile', .448);
   await expect(scene.locator('[data-avatar-option]').nth(1)).toHaveClass(/is-chosen/);
-  await revealChapter(page, 'profile', .45);
+  await revealChapter(page, 'profile', .56);
   await expect(scene.locator('[data-profile-name]')).toHaveText('Perf');
   await page.screenshot({ path: testInfo.outputPath('profile-creation.png') });
   await revealChapter(page, 'profile', .85);

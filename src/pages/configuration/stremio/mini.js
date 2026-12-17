@@ -1,4 +1,4 @@
-import { availableStremioCatalogs, defaultStremioSelection, reconcileStremioSelection, selectedStremioCatalogs, orderedCatalogBlocks, stremioCatalogUsage, catalogCapacityVerdict } from '../../../features/stremio-setup/index.js';
+import { availableStremioCatalogs, defaultStremioSelection, reconcileStremioSelection, selectedStremioCatalogs, orderedCatalogBlocks, stremioCatalogUsage, catalogCapacityVerdict, applyCatalogAddonOrder } from '../../../features/stremio-setup/index.js';
 import { selectedConnectionCatalogs } from '../../../features/connections/index.js';
 import { mountStremioCatalogManager } from './manager.js';
 
@@ -80,14 +80,14 @@ export function mountMiniStremio({ state, root, lifetime, updateUI }) {
       if (destination < 0 || destination >= values.length || (block && (index === 0 || destination === 0))) return;
       const animate = motion.capture(block);
       [values[index], values[destination]] = [values[destination], values[index]];
-      if (block) state.stremio.addonOrder = values;
+      if (block) applyCatalogAddonOrder(state, values);
       changed();
       animate();
       view.querySelector(`[${block ? 'data-block-move' : 'data-row-move'}="${destination}"][data-direction="${move.dataset.direction}"]`)?.focus({ preventScroll: true });
     }
     const remove = event.target.closest('[data-row-remove]');
     if (remove) { state.stremio.selected = state.stremio.selected.filter(key => key !== remove.dataset.rowRemove); changed(); }
-    if (event.target.closest('[data-stremio-restore]')) { state.stremio.selected = null; state.stremio.names = {}; state.stremio.addonOrder = null; synchronize(); changed(); }
+    if (event.target.closest('[data-stremio-restore]')) { state.stremio.selected = null; state.stremio.names = {}; applyCatalogAddonOrder(state, state.stremio.originalAddons.map(addon => addon.transportUrl)); synchronize(); changed(); }
   });
   return { render, synchronize };
 }

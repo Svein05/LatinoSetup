@@ -66,7 +66,6 @@ function buildAioHtml({ hasAddon, uuid, manifestUrl, stremioDeepLink, currentEng
               <span class="text-xs text-white/50">${hasAddon ? 'Detectado y activo en este perfil' : 'No detectado en este perfil'}</span>
             </div>
           </div>
-          ${uuid ? `<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">UUID: ${escapeHtml(uuid)}</span>` : ''}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
           <div>

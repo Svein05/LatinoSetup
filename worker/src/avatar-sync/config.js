@@ -1,4 +1,4 @@
-export const SOURCE = Object.freeze({ owner: 'Svein05', repository: 'NuvioLatinoSetup', branch: 'main', prefix: 'assets/profile_icons/' });
+export const SOURCE = Object.freeze({ owner: 'Svein05', repository: 'LatinoSetup', branch: 'main', prefix: 'assets/profile_icons/' });
 export const TARGET = Object.freeze({ owner: 'holymolybaby', repository: 'avatar-hub', branch: 'main', prefix: 'assets/' });
 export const OBJECT_NAME = 'nuvio-main-to-avatar-hub-main-v1';
 

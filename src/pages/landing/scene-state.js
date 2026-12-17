@@ -51,7 +51,16 @@ export function assemblyState(progress) {
   };
 }
 
-const states = { profile: profileState, library: libraryState, style: styleState, assembly: assemblyState };
+function platformProfileState(progress) {
+  const state = profileState(clamp((progress - .20) / .80));
+  return {
+    ...state,
+    variables: { ...state.variables, 'platform-choice': 1 - segment(progress, .16, .23) },
+    attributes: { ...state.attributes, platformPreview: progress < .09 ? 'choice' : 'nuvio' },
+  };
+}
+
+const states = { profile: platformProfileState, library: libraryState, style: styleState, assembly: assemblyState };
 
 export function sceneState(name, progress) {
   return { ...states[name](progress), timeline: chapterTimeline(progress) };

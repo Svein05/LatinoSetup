@@ -7,18 +7,22 @@ import { resolveAvatarCdnUrl } from './avatar-catalog.js';
 import { recordAvatarUsage } from './avatar-ranking.js';
 import { initAvatarSuggestionsUI } from './avatar-suggestions.js';
 import { whenDocumentReady } from '../shared/ui/when-document-ready.js';
-import { createAccountController } from '../pages/account/account-controller.js';
+import { createPlatformAccountController } from '../pages/account/platform-controller.js';
 import { accountServices } from './account-services.js';
 import { initPasswordToggles } from '../shared/ui/password-toggle.js';
 import { createAvatarPathsClient } from '../integrations/worker/avatar-paths-client.js';
 import { repairProfileAvatars } from '../workflows/repair-profile-avatars.js';
+import { connectStremio, readStremioAddons, writeStremioAddons } from '../integrations/stremio/configuration.js';
+import { readStremioUser, readStremioLibrary } from '../integrations/stremio/account.js';
 
 const avatarPaths = createAvatarPathsClient({ baseUrl: CONFIG.WORKER_API_URL });
 
-export const accountController = createAccountController({
+export const accountController = createPlatformAccountController({
   client: NuvioClient,
   config: CONFIG,
   services: { ...accountServices, Sortable: globalThis.Sortable },
+  stremio: { connect: connectStremio, readAddons: readStremioAddons, writeAddons: writeStremioAddons,
+    readUser: readStremioUser, readLibrary: readStremioLibrary },
   setupPasswordToggles: initPasswordToggles,
   showToast: (message, type = 'info') => showToast(message, {
     type, containerId: 'latToastContainer', createContainer: true,
@@ -37,4 +41,7 @@ whenDocumentReady(() => {
   accountController.init();
   initAvatarSuggestionsUI({ getAccessToken: () => accountController.state.session?.accessToken });
 });
-window.addEventListener('pagehide', event => { if (!event.persisted) accountController.dispose(); });
+window.addEventListener('pagehide', event => {
+  if (event.persisted) accountController.reset();
+  else accountController.dispose();
+});

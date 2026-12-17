@@ -13,6 +13,7 @@ for (const [status, body, message] of [[400, { error_code: 'invalid_credentials'
       writes++; await gate; await route.fulfill({ status, json: body });
     });
     await page.goto('/account/');
+    await page.getByRole('button', { name: 'Seleccionar Nuvio' }).click();
     await page.locator('#accountEmail').fill('synthetic@example.invalid');
     await page.locator('#accountPassword').fill('synthetic-password');
     const button = page.locator('#accountAuthForm button[type=submit]');

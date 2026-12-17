@@ -1,6 +1,8 @@
 export function moveAddon({ state, index, direction, pushHistory, onDirty, renderAddons }) {
   const newIndex = index + direction;
   if (!state.installedAddons || newIndex < 0 || newIndex >= state.installedAddons.length) return;
+  if (state.isSaving || state.stremioPendingAddons || state.installedAddons[index]?.pinned
+    || state.installedAddons[newIndex]?.pinned) return;
 
   pushHistory?.();
   const item = state.installedAddons.splice(index, 1)[0];
@@ -22,8 +24,12 @@ export function setupAddonsSortable({ root = document, state, Sortable, pushHist
     animation: 150,
     handle: '.sortable-drag-handle',
     ghostClass: 'sortable-ghost',
+    filter: '[data-addon-pinned]',
+    onMove: event => !event.related?.hasAttribute('data-addon-pinned'),
     onEnd: (evt) => {
       if (evt.oldIndex === evt.newIndex) return;
+      if (state.isSaving || state.stremioPendingAddons || state.installedAddons[evt.oldIndex]?.pinned
+        || state.installedAddons[evt.newIndex]?.pinned) { renderAddons?.(); return; }
       pushHistory?.();
       const movedItem = state.installedAddons.splice(evt.oldIndex, 1)[0];
       state.installedAddons.splice(evt.newIndex, 0, movedItem);

@@ -1,5 +1,5 @@
 import { escapeHtml, safeImageUrl } from '../../../shared/ui/safe-markup.js';
-export function setupProfilePopover({ root = document, onToggle } = {}) {
+export function setupProfilePopover({ root = document, onToggle, signal } = {}) {
   const trigger = root.getElementById?.('btnAccountProfileTrigger');
   const popover = root.getElementById?.('accountProfilePopover');
   const chevron = root.getElementById?.('sidebarActiveChevron');
@@ -26,19 +26,20 @@ export function setupProfilePopover({ root = document, onToggle } = {}) {
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
     togglePopover();
-  });
+  }, { signal });
 
-  document.addEventListener('click', (e) => {
+  root.addEventListener('click', (e) => {
     if (!popover.classList.contains('hidden') && !popover.contains(e.target) && !trigger.contains(e.target)) {
       togglePopover(false);
     }
-  });
+  }, { signal });
 
-  document.addEventListener('keydown', (e) => {
+  root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !popover.classList.contains('hidden')) {
       togglePopover(false);
     }
-  });
+  }, { signal });
+  signal?.addEventListener('abort', () => { delete trigger.dataset.bound; togglePopover(false); }, { once: true });
 }
 
 export function renderProfilePopover({ root = document, state, resolveAvatarCdnUrl, onSelectProfile, onEditProfile }) {

@@ -20,7 +20,7 @@ async function readJson(response, limit) {
 
 export async function publicGitHub(env, fetchImpl, resource) {
   const owner = env.GITHUB_OWNER || 'Svein05';
-  const repository = env.GITHUB_REPOSITORY || 'NuvioLatinoSetup';
+  const repository = env.GITHUB_REPOSITORY || 'LatinoSetup';
   if (![owner, repository].every(value => /^[\w.-]+$/.test(value))) throw new WorkerError('Repositorio inválido.', 503);
   const response = await fetchImpl(`https://api.github.com/repos/${owner}/${repository}${resource}`, {
     redirect: 'manual', signal: AbortSignal.timeout(5000),

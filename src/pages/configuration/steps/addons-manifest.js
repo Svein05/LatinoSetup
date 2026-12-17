@@ -1,4 +1,5 @@
 import { getAddonFallbackLogo } from './addons-view.js';
+import { isPublicHttpUrl } from '../../../shared/http/public-url.js';
 
 export function cleanManifestUrl(manifestUrl) {
   if (!manifestUrl) return '';
@@ -13,7 +14,7 @@ export function cleanManifestUrl(manifestUrl) {
 
 export async function fetchManifestInfo(manifestUrl, cache = new Map()) {
   const cleanUrl = cleanManifestUrl(manifestUrl);
-  if (!cleanUrl) return null;
+  if (!isPublicHttpUrl(cleanUrl)) return null;
   if (cache.has(cleanUrl)) return cache.get(cleanUrl);
 
   try {

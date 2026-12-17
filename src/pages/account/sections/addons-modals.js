@@ -27,6 +27,7 @@ export function closeAccountEditAddonModal({ root = document, state }) {
 }
 
 export function saveAccountEditAddon({ root = document, state, pushHistory, onDirty, renderAddons, showToast }) {
+  if (state.platform === 'stremio' || state.isSaving) return;
   const idx = state._editingAddonIndex;
   if (idx === null || idx === undefined || !state.installedAddons?.[idx]) return;
 
@@ -78,7 +79,8 @@ export function closeAccountAddAddonModal(root = document) {
   modal?.classList.remove('flex');
 }
 
-export async function confirmAccountAddAddon({ root = document, state, requestJson, pushHistory, onDirty, renderAddons, showToast }) {
+export async function confirmAccountAddAddon({ root = document, state, requestJson, pushHistory, onDirty, renderAddons, showToast, isCurrent = () => true }) {
+  if (state.isSaving || state.stremioPendingAddons) return;
   const urlInput = root.getElementById?.('inputAccountAddonManifestUrl');
   const rawUrl = (urlInput?.value || '').trim();
 
@@ -94,6 +96,7 @@ export async function confirmAccountAddAddon({ root = document, state, requestJs
 
   const normUrl = normalizeManifestUrl(rawUrl);
   const info = requestJson ? await fetchAddonManifestInfo(normUrl, requestJson) : null;
+  if (!isCurrent() || state.isSaving || isDuplicateManifestUrl(state.installedAddons, normUrl)) return;
   const name = info?.name || 'Nuevo Addon';
 
   const newAddon = {

@@ -1,0 +1,2 @@
+/*
+  Permissions-Policy: local-network-access=(), local-network=(), loopback-network=()

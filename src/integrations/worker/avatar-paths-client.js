@@ -8,6 +8,6 @@ export function createAvatarPathsClient({ baseUrl, fetchImpl = fetch }) {
     const result = await response.json();
     if (!Array.isArray(result.items)) throw new Error('La respuesta de reparación no es válida.');
     return result.items.filter(item => typeof item.original === 'string' && typeof item.resolved === 'string'
-      && /^https:\/\/raw\.githubusercontent\.com\/Svein05\/NuvioLatinoSetup\/main\/assets\/profile_icons\//.test(item.resolved));
+      && /^https:\/\/raw\.githubusercontent\.com\/Svein05\/(?:LatinoSetup|NuvioLatinoSetup)\/main\/assets\/profile_icons\//.test(item.resolved));
   } };
 }
