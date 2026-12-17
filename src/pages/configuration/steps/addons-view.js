@@ -104,17 +104,19 @@ function renderPinnedAioMetadata() {
   `;
 }
 
-export function renderAddonsContainer(root, { addons = [], aioDebrids = {} } = {}) {
+export function renderAddonsContainer(root, { addons = [], aioDebrids = {}, catalogUrls = new Set() } = {}) {
   const container = root.querySelector ? root.querySelector('#addonsManagerContainer') : null;
   if (!container) return;
 
-  let html = renderPinnedAioMetadata();
+  let html = catalogUrls.size ? '<p class="text-xs text-amber-300 flex items-center gap-2"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> El borde dorado identifica los addons cuyo orden se comparte con Catálogos.</p>' : '';
+  html += renderPinnedAioMetadata();
 
   if (addons.length > 0) {
     html += addons.map((addon, idx) => {
       const pos = idx + 2;
+      const catalogBorder = catalogUrls.has(addon.manifest_url || addon.url) ? 'border-[#ffd479]/40 hover:border-[#ffd479]/70' : 'border-white/[0.08] hover:border-white/20';
       return `
-        <div class="p-3.5 sm:p-4 rounded-[18px] bg-white/[0.03] border border-white/[0.08] hover:border-white/20 hover:bg-white/[0.05] flex items-center justify-between gap-3 transition-all duration-150">
+        <div class="p-3.5 sm:p-4 rounded-[18px] bg-white/[0.03] border ${catalogBorder} hover:bg-white/[0.05] flex items-center justify-between gap-3 transition-all duration-150">
           <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
             <span class="text-2xl sm:text-3xl font-mono font-bold text-white/40 min-w-[2.5rem] sm:min-w-[3rem] text-center select-none shrink-0 tracking-tight">#${pos}</span>
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/[0.06] border border-white/10 overflow-hidden flex items-center justify-center shrink-0 shadow-md">

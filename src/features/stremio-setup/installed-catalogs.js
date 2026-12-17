@@ -22,7 +22,24 @@ export function orderedCatalogBlocks(state) {
   return order.map(key => available.get(key)).filter(Boolean);
 }
 
+/** Reorder only catalog-bearing addons, leaving other addons in their current slots. */
+export function applyCatalogAddonOrder(state, keys) {
+  const catalogKeys = new Set(installedCatalogBlocks(state).map(block => block.key));
+  const ordered = keys.filter(key => catalogKeys.has(key));
+  const byUrl = new Map(state.profileAddons.map(addon => [addon.manifest_url || addon.url, addon]));
+  for (const key of catalogKeys) if (!ordered.includes(key)) ordered.push(key);
+  let next = 0;
+  state.profileAddons = state.profileAddons.map((addon, index) => {
+    const key = addon.manifest_url || addon.url;
+    const item = catalogKeys.has(key) ? byUrl.get(ordered[next++]) : addon;
+    return { ...item, sort_order: index + 2 };
+  });
+  state.stremio.addonOrder = null;
+}
+
 export function orderStremioDescriptors(addons, state) {
+  // The wizard now stages the full addon order directly in profileAddons.
+  if (!state.stremio.addonOrder) return addons;
   const order = orderedCatalogBlocks(state).map(block => block.key);
   const metadata = addons[0];
   const rank = addon => order.indexOf(addon === metadata ? METADATA_BLOCK : addon.transportUrl);
