@@ -118,7 +118,7 @@ export function mountConnections({ state, client, instance, updateUI, root = doc
   const cards = [...view.querySelectorAll('[data-connection-provider]')];
   const artwork = Object.fromEntries(Object.keys(connectionProviders).map(provider => [provider, {
     local: view.querySelector('[data-connection-provider="' + provider + '"] img').src,
-    public: 'https://cdn.jsdelivr.net/gh/Svein05/NuvioLatinoSetup@main/assets/connections/' + (provider === 'mal' ? 'myanimelist' : provider) + '.webp',
+    public: 'https://cdn.jsdelivr.net/gh/Svein05/LatinoSetup@main/assets/connections/' + (provider === 'mal' ? 'myanimelist' : provider) + '.webp',
   }]));
   cards.forEach(card => {
     composeConnectionCard(card, card.dataset.connectionProvider);

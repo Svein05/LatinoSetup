@@ -4,7 +4,7 @@ NuvioSetup es la fuente principal. Avatar Hub recibe cambios en segundo plano.
 
 | | Origen | Destino |
 | --- | --- | --- |
-| Repositorio | Svein05/NuvioLatinoSetup | holymolybaby/avatar-hub |
+| Repositorio | Svein05/LatinoSetup | holymolybaby/avatar-hub |
 | Rama | main | main |
 | Carpeta | assets/profile_icons/ | assets/ |
 

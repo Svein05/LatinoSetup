@@ -7,20 +7,22 @@ import { createPathReader } from '../avatar-sync/path-tree.js';
 function ownPath(value) {
   if (typeof value !== 'string' || value.length > 2048) return null;
   let path;
+  let legacyRepository = false;
   try {
     if (value.startsWith(SOURCE.prefix)) path = decodeURIComponent(value.split(/[?#]/)[0]);
     else {
       const url = new URL(value);
       if (url.protocol !== 'https:' || url.username || url.password) return null;
-      const rawPrefix = `/${SOURCE.owner}/${SOURCE.repository}/main/`;
-      const cdnPrefix = `/gh/${SOURCE.owner}/${SOURCE.repository}@main/`;
-      const prefix = url.hostname === 'raw.githubusercontent.com' ? rawPrefix
-        : url.hostname === 'cdn.jsdelivr.net' ? cdnPrefix : null;
-      if (!prefix || !url.pathname.startsWith(prefix)) return null;
+      const prefixFor = repository => url.hostname === 'raw.githubusercontent.com' ? `/${SOURCE.owner}/${repository}/main/`
+        : url.hostname === 'cdn.jsdelivr.net' ? `/gh/${SOURCE.owner}/${repository}@main/` : null;
+      const prefix = [SOURCE.repository, 'NuvioLatinoSetup'].map(prefixFor)
+        .find(candidate => candidate && url.pathname.startsWith(candidate));
+      if (!prefix) return null;
+      legacyRepository = prefix === prefixFor('NuvioLatinoSetup');
       path = decodeURIComponent(url.pathname.slice(prefix.length));
     }
   } catch { return null; }
-  return path.startsWith(SOURCE.prefix) && !path.includes('\\') && !path.split('/').some(part => !part || ['.', '..'].includes(part)) ? path : null;
+  return path.startsWith(SOURCE.prefix) && !path.includes('\\') && !path.split('/').some(part => !part || ['.', '..'].includes(part)) ? { path, legacyRepository } : null;
 }
 
 async function resolvePath(path, aliases, read) {
@@ -46,9 +48,9 @@ export async function avatarPathsRoute(request, env, fetchImpl) {
   if (!Array.isArray(payload?.urls) || payload.urls.length > 64
     || payload.urls.some(url => typeof url !== 'string' || url.length > 2048)) throw new WorkerError('Lista de avatares inválida.');
   const aliases = await syncStub(env).aliases();
-  const candidates = payload.urls.map(url => ({ original: url, path: ownPath(url) }));
-  const relevant = candidates.filter(item => item.path && aliases.some(alias => alias.prefix
-    ? item.path.startsWith(alias.old_path) : item.path === alias.old_path));
+  const candidates = payload.urls.map(url => ({ original: url, ...ownPath(url) }));
+  const relevant = candidates.filter(item => item.path && (item.legacyRepository || aliases.some(alias => alias.prefix
+    ? item.path.startsWith(alias.old_path) : item.path === alias.old_path)));
   if (!relevant.length) return json({ items: [] });
   const client = syncGitHub(SOURCE, env.GITHUB_TOKEN, fetchImpl);
   const head = await readHead(client, SOURCE.branch);
@@ -57,7 +59,7 @@ export async function avatarPathsRoute(request, env, fetchImpl) {
   const items = [];
   for (const item of relevant) {
     const path = await resolvePath(item.path, aliases, read);
-    if (path && path !== item.path) items.push({ original: item.original,
+    if (path && (path !== item.path || item.legacyRepository)) items.push({ original: item.original,
       resolved: `https://raw.githubusercontent.com/${SOURCE.owner}/${SOURCE.repository}/main/`
         + path.split('/').map(encodeURIComponent).join('/') + `?v=${head}` });
   }

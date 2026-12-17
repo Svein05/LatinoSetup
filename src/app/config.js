@@ -12,8 +12,8 @@ const getBasePath = () => {
 export const CONFIG = {
   // Versión oficial de la aplicación (sincronizada con version.json y GitHub Releases)
   VERSION: versionManifest.version,
-  GITHUB_REPO: "Svein05/NuvioLatinoSetup",
-  RELEASE_URL: "https://github.com/Svein05/NuvioLatinoSetup/releases",
+  GITHUB_REPO: "Svein05/LatinoSetup",
+  RELEASE_URL: "https://github.com/Svein05/LatinoSetup/releases",
 
   // Backend de Nuvio (Supabase / PostgREST)
   NUVIO_API_URL: "https://api.nuvio.tv",

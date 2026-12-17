@@ -3,7 +3,7 @@ import { WorkerError, readBodyBytes } from '../middleware/http.js';
 /** No automatic retries: a failed write response can have an unknown remote outcome. */
 export function createGitHubClient(env, fetchImpl) {
   const owner = env.GITHUB_OWNER || 'Svein05';
-  const repository = env.GITHUB_REPOSITORY || 'NuvioLatinoSetup';
+  const repository = env.GITHUB_REPOSITORY || 'LatinoSetup';
   const branch = env.GITHUB_BRANCH || 'main';
   if (!env.GITHUB_TOKEN) throw new WorkerError('Falta configurar GITHUB_TOKEN en el Worker.', 503);
   async function request(resource, { method = 'GET', body } = {}) {

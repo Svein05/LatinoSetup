@@ -55,12 +55,12 @@ export function suggestionDiscordPayload(suggestion, now = Date.now()) {
     : { name: '🔗 Enlace Original', value: suggestion.url.length > 1024 ? `${suggestion.url.slice(0, 1021)}…` : suggestion.url, inline: false };
   return { filename, payload: {
     username: 'Nuvio Avatar Bot',
-    avatar_url: 'https://raw.githubusercontent.com/Svein05/NuvioLatinoSetup/develop/assets/logo/logo.webp',
+    avatar_url: 'https://raw.githubusercontent.com/Svein05/LatinoSetup/develop/assets/logo/latino-setup.webp',
     allowed_mentions: { parse: [] },
     embeds: [{ title: '🎨 Nueva Sugerencia de Avatar', description: 'Un usuario ha enviado una sugerencia para el catálogo de avatares.',
       color: 16766073, fields: [{ name: '👤 Personaje', value: suggestion.characterName, inline: true },
         { name: '🎬 Obra / Franquicia', value: suggestion.seriesName, inline: true }, origin],
       image: { url: suggestion.mode === 'file' ? `attachment://${filename}` : suggestion.url },
-      footer: { text: 'Nuvio Latino Setup • Aportes de la Comunidad' }, timestamp: new Date(now).toISOString() }],
+      footer: { text: 'Latino Setup • Aportes de la Comunidad' }, timestamp: new Date(now).toISOString() }],
   } };
 }
