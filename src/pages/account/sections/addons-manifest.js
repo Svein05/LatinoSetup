@@ -1,4 +1,5 @@
 import { safeImageUrl } from '../../../shared/ui/safe-markup.js';
+import { isPublicHttpUrl } from '../../../shared/http/public-url.js';
 
 export function normalizeManifestUrl(rawUrl) {
   let url = (rawUrl || '').trim();
@@ -46,6 +47,7 @@ function manifestLogo(value, url) {
 
 export async function fetchAddonManifestInfo(url, requestJson) {
   const norm = normalizeManifestUrl(url);
+  if (!isPublicHttpUrl(norm)) return null;
   try {
     const data = await requestJson(norm);
     return {
