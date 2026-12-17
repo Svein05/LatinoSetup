@@ -8,6 +8,7 @@
 .lat-floating-nav[data-nav-layout="wide"] .lat-nav-tab span,
 .lat-floating-nav[data-nav-layout="compact"] .lat-nav-tab span { display: inline-block !important; }
 .lat-floating-nav[data-nav-layout="wide"] .lat-brand-text,
+.lat-floating-nav[data-nav-layout="compact"] .lat-brand-text,
 .lat-floating-nav[data-nav-layout="wide"] .lat-brand-badge { display: inline !important; }
 .lat-floating-nav[data-nav-layout="wide"] .lat-desktop-nav-cluster {
   display: flex !important;
