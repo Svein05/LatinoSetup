@@ -1,4 +1,5 @@
 import { wizardAction } from '../commands.js';
+import { safeImageUrl } from '../../../shared/ui/safe-markup.js';
 export function getAddonFallbackLogo(url = '', name = '') {
   const lowerUrl = String(url || '').toLowerCase();
   const lowerName = String(name || '').toLowerCase();
@@ -20,7 +21,7 @@ function renderAddonLogo(addon, pos) {
   const isAioStreams = Boolean(addon.isAioStreams);
   const name = isAioStreams ? 'AIOStreams' : (addon.name || `Addon ${pos}`);
   const url = addon.manifest_url || addon.url || '';
-  const logoUrl = isAioStreams ? 'https://numb3rs.stream/assets/images/aiostreams.svg' : (addon.logo || getAddonFallbackLogo(url, name));
+  const logoUrl = safeImageUrl(isAioStreams ? 'https://numb3rs.stream/assets/images/aiostreams.svg' : (addon.logo || getAddonFallbackLogo(url, name)));
   const initials = isAioStreams ? 'AS' : ((name.replace(/[^a-zA-Z0-9]/g, '') || 'AD').slice(0, 2).toUpperCase());
 
   if (logoUrl) {

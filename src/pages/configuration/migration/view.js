@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../shared/ui/safe-markup.js';
+import { escapeHtml, safeImageUrl } from '../../../shared/ui/safe-markup.js';
 
 export const categoryLabels = { addons: 'Addons', library: 'Biblioteca', watched: 'Vistos', progress: 'Progreso' };
 
@@ -19,7 +19,7 @@ export function renderMigrationReview(modal, snapshot) {
   toggle.checked = snapshot.selected.addons && Boolean(snapshot.addons.length);
   toggle.disabled = !snapshot.addons.length;
   modal.querySelector('[data-migration-addons]').innerHTML = snapshot.addons.map((addon, index) =>
-    `<label class="migration-addon"><input type="checkbox" data-migration-addon="${index}" ${addon.selected ? 'checked' : ''}><span class="migration-addon-logo"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>${addon.logo ? `<img data-migration-logo src="${escapeHtml(addon.logo)}" alt="" width="32" height="32" referrerpolicy="no-referrer" loading="lazy">` : ''}</span><span>${escapeHtml(addon.name)}</span></label>`).join('');
+    `<label class="migration-addon"><input type="checkbox" data-migration-addon="${index}" ${addon.selected ? 'checked' : ''}><span class="migration-addon-logo"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>${safeImageUrl(addon.logo) ? `<img data-migration-logo src="${escapeHtml(safeImageUrl(addon.logo))}" alt="" width="32" height="32" referrerpolicy="no-referrer" loading="lazy">` : ''}</span><span>${escapeHtml(addon.name)}</span></label>`).join('');
   modal.querySelector('[data-migration-omissions]').hidden = !snapshot.omitted.length;
   modal.querySelector('[data-migration-omitted-count]').textContent = `(${snapshot.omitted.length})`;
   modal.querySelector('[data-migration-omitted]').innerHTML = snapshot.omitted.map(item =>
