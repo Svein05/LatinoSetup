@@ -25,11 +25,14 @@ function bindAddonDialogs({ root, lifetime, state, context, render, notify }) {
   };
   on('btnAccountDeleteAllAddons', () => toggle('modalAccountDeleteAllAddons', true));
   on('btnConfirmAccountDeleteAllAddons', () => {
-    context.pushHistory(); state.installedAddons = []; context.onDirty('addons', true);
+    if (state.isSaving || state.stremioPendingAddons) return;
+    context.pushHistory(); state.installedAddons = state.installedAddons.filter(addon => addon.protected || addon.pinned); context.onDirty('addons', true);
     toggle('modalAccountDeleteAllAddons', false); render();
   });
   on('btnConfirmAccountDeleteAddon', () => {
     if (state._deletingAddonIndex == null) return;
+    if (state.isSaving || state.stremioPendingAddons || state.installedAddons[state._deletingAddonIndex]?.protected
+      || state.installedAddons[state._deletingAddonIndex]?.pinned) return;
     context.pushHistory(); state.installedAddons.splice(state._deletingAddonIndex, 1);
     context.onDirty('addons', true); toggle('modalAccountDeleteAddon', false); render();
   });
@@ -42,19 +45,20 @@ function bindAddonDialogs({ root, lifetime, state, context, render, notify }) {
 
 export function createAccountAddons({ root, state, services, lifetime, notify, updateUI, reload }) {
   const context = {
-    root, state, showToast: notify, requestJson: services.requestJson,
+    root, state, showToast: notify, requestJson: services.requestJson, isCurrent: () => !lifetime.signal.aborted,
     pushHistory: () => pushAddonsHistory(state),
     onDirty: (key, value) => { state.dirty[key] = value; updateUI(); },
     renderAddons: () => render(),
   };
   const streaming = createAccountStreaming({ root, state, services, lifetime, notify,
     onAddon: addon => {
+      if (lifetime.signal.aborted) return;
       context.pushHistory(); state.installedAddons.push(addon);
       context.onDirty('addons', true); render();
     } });
   function render() {
     renderAddonsSection(state, { root,
-      onEditAddon: index => openAccountEditAddonModal({ root, state, index }),
+      onEditAddon: index => { if (state.platform !== 'stremio') openAccountEditAddonModal({ root, state, index }); },
       onDeleteAddon: index => {
         state._deletingAddonIndex = index;
         const label = root.getElementById('accountDeleteAddonTargetName');

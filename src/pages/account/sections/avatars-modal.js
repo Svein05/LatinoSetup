@@ -1,3 +1,5 @@
+import { safeImageUrl } from '../../../shared/ui/safe-markup.js';
+
 function verifyDirectImageUrl(trimmed, { onLoaded, onError }) {
   if (typeof Image === 'undefined') return;
   const testImg = new Image();
@@ -12,7 +14,7 @@ function resetConfirmModal(modal) {
   if (typeof document !== 'undefined') document.body.style.overflow = '';
 }
 
-export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToast }) {
+export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToast, signal }) {
   const urlInput = root.getElementById?.('inputAvatarUrlDirect');
   const modal = root.getElementById?.('modalConfirmAvatarUrl');
   const previewImg = root.getElementById?.('confirmAvatarUrlPreview');
@@ -26,8 +28,8 @@ export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToa
 
   const openModal = (rawUrl) => {
     const trimmed = (rawUrl || '').trim();
-    if (!trimmed || (!/^https?:\/\//i.test(trimmed) && !/^data:image\//i.test(trimmed))) {
-      showToast?.('Ingresa un enlace URL de imagen válido que comience con https:// o http://', 'error');
+    if (!trimmed || !safeImageUrl(trimmed) || (!/^https?:\/\//i.test(trimmed) && !/^data:image\//i.test(trimmed))) {
+      showToast?.('Ingresa una URL pública de imagen que comience con https:// o http://.', 'error');
       return;
     }
     pendingUrl = trimmed;
@@ -40,14 +42,14 @@ export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToa
 
     verifyDirectImageUrl(trimmed, {
       onLoaded: () => {
-        if (pendingUrl !== trimmed) return;
+        if (signal?.aborted || pendingUrl !== trimmed) return;
         loadingEl?.classList.add('hidden');
         if (previewImg) { previewImg.src = trimmed; previewImg.classList.remove('hidden'); }
         statusSuccess?.classList.remove('hidden');
         if (btnAccept) btnAccept.disabled = false;
       },
       onError: () => {
-        if (pendingUrl !== trimmed) return;
+        if (signal?.aborted || pendingUrl !== trimmed) return;
         loadingEl?.classList.add('hidden');
         previewImg?.classList.add('hidden');
         statusError?.classList.remove('hidden');
@@ -56,9 +58,9 @@ export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToa
     });
   };
 
-  root.getElementById?.('btnApplyAvatarUrl')?.addEventListener('click', (e) => { e.preventDefault(); openModal(urlInput?.value); });
-  root.getElementById?.('btnCloseConfirmAvatarUrlModal')?.addEventListener('click', closeModal);
-  root.getElementById?.('btnCancelConfirmAvatarUrl')?.addEventListener('click', closeModal);
+  root.getElementById?.('btnApplyAvatarUrl')?.addEventListener('click', (e) => { e.preventDefault(); openModal(urlInput?.value); }, { signal });
+  root.getElementById?.('btnCloseConfirmAvatarUrlModal')?.addEventListener('click', closeModal, { signal });
+  root.getElementById?.('btnCancelConfirmAvatarUrl')?.addEventListener('click', closeModal, { signal });
   btnAccept?.addEventListener('click', () => {
     if (pendingUrl) {
       onConfirm?.(pendingUrl);
@@ -66,7 +68,8 @@ export function setupAvatarUrlConfirmModal({ root = document, onConfirm, showToa
       closeModal();
       showToast?.('✓ Avatar previsualizado. Pulsa "Guardar Cambios" para confirmar.', 'info');
     }
-  });
+  }, { signal });
+  signal?.addEventListener('abort', closeModal, { once: true });
 }
 
 export function setupFranchisesModal({ root = document }) {

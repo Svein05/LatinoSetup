@@ -1,6 +1,6 @@
 import { readBoundedJson } from './response.js';
 
-async function request(operation, body, signal) {
+export async function requestStremio(operation, body, signal) {
   const response = await fetch(`https://api.strem.io/api/${operation}`, {
     method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
@@ -14,6 +14,8 @@ async function request(operation, body, signal) {
   }
   return data.result;
 }
+
+const request = requestStremio;
 
 export async function connectStremio({ email, password, signal }) {
   const auth = await request('login', { type: 'Login', email, password, facebook: false }, signal);

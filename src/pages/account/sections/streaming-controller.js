@@ -44,6 +44,7 @@ export function createAccountStreaming({ root, state, services, lifetime, notify
     try {
       const addon = await services.createStreamingAddon({ debrids: { ...draft.validated },
         password: state.aioConfig ? state.aioPassword : undefined });
+      if (lifetime.signal.aborted) return;
       onAddon(addon);
       draft.pending = false; setOpen(false);
       notify('✓ AIOStreams compilado y agregado. Guarda los cambios para instalarlo en tu perfil.', 'success');

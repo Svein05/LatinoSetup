@@ -31,8 +31,8 @@ function initializeAccountUI(context) {
   const { root, state, lifetime, profiles, deps, notify, actions, activate, logout, onAvatarRecorded } = context;
   const disposeTabs = setupScrollableTabs(root);
   if (disposeTabs) lifetime.add(disposeTabs);
-  setupProfilePopover({ root, onToggle: profiles.render });
-  setupProfileModals({ root, state, client: deps.client, config: deps.config, showToast: notify,
+  setupProfilePopover({ root, onToggle: profiles.render, signal: lifetime.signal });
+  setupProfileModals({ root, state, signal: lifetime.signal, client: deps.client, config: deps.config, showToast: notify,
     recordAvatarUsage: deps.recordAvatarUsage, onAvatarRecorded,
     refreshProfiles: async () => { await profiles.fetchProfiles(); profiles.render(); }, selectProfile: profiles.select });
   bindProfileAvatarPicker({ root, services: deps.services, lifetime, notify });
@@ -64,6 +64,7 @@ export function createAccountController(deps = {}) {
   const actions = createAccountActions({ root, state, deps, notify, updateUI, getSections });
   const logout = () => {
     sections.cancel(); clearSession(state); showAccountSession(root, false);
+    deps.onLogout?.();
     notify('Sesión cerrada correctamente.', 'info');
   };
   async function init() {

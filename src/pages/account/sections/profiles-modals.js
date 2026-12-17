@@ -66,16 +66,17 @@ export function setupProfileModals({
   selectProfile,
   recordAvatarUsage,
   onAvatarRecorded,
+  signal,
 }) {
-  bindEditForm({ root, state, config, client, showToast, refreshProfiles });
-  bindDeleteButton({ root, state, config, client, showToast, refreshProfiles, selectProfile });
-  bindCreateForm({ root, state, config, client, showToast, refreshProfiles, selectProfile, recordAvatarUsage, onAvatarRecorded });
+  bindEditForm({ root, state, config, client, showToast, refreshProfiles, signal });
+  bindDeleteButton({ root, state, config, client, showToast, refreshProfiles, selectProfile, signal });
+  bindCreateForm({ root, state, config, client, showToast, refreshProfiles, selectProfile, recordAvatarUsage, onAvatarRecorded, signal });
 }
 
-function bindEditForm({ root, state, config, client, showToast, refreshProfiles }) {
+function bindEditForm({ root, state, config, client, showToast, refreshProfiles, signal }) {
   const formEdit = root.getElementById?.('formEditProfile');
-  root.getElementById?.('btnCloseEditProfileModal')?.addEventListener('click', () => closeEditProfileModal(root));
-  root.getElementById?.('btnCancelEditProfile')?.addEventListener('click', () => closeEditProfileModal(root));
+  root.getElementById?.('btnCloseEditProfileModal')?.addEventListener('click', () => closeEditProfileModal(root), { signal });
+  root.getElementById?.('btnCancelEditProfile')?.addEventListener('click', () => closeEditProfileModal(root), { signal });
 
   formEdit?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -95,6 +96,7 @@ function bindEditForm({ root, state, config, client, showToast, refreshProfiles 
         accessToken: state.session.accessToken, userId: state.session.userId,
         profileId: targetId, name: newName,
       });
+      if (signal?.aborted) return;
       const p = (state.profiles || []).find(item => Number(item.profile_index ?? item.id) === Number(targetId));
       if (p) p.name = newName;
       if (Number(state.selectedProfileId) === Number(targetId)) {
@@ -105,17 +107,17 @@ function bindEditForm({ root, state, config, client, showToast, refreshProfiles 
       showToast?.('✓ Nombre de perfil actualizado con éxito.', 'success');
       closeEditProfileModal(root);
     } catch (err) {
-      showToast?.(`Error actualizando perfil: ${err.message}`, 'error');
+      if (!signal?.aborted) showToast?.(`Error actualizando perfil: ${err.message}`, 'error');
     } finally {
       if (btnSubmit) {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Guardar';
       }
     }
-  });
+  }, { signal });
 }
 
-function bindDeleteButton({ root, state, config, client, showToast, refreshProfiles, selectProfile }) {
+function bindDeleteButton({ root, state, config, client, showToast, refreshProfiles, selectProfile, signal }) {
   const btnDeleteModal = root.getElementById?.('btnDeleteProfileInModal');
   btnDeleteModal?.addEventListener('click', async () => {
     const targetId = root.getElementById?.('editProfileTargetId')?.value;
@@ -132,6 +134,7 @@ function bindDeleteButton({ root, state, config, client, showToast, refreshProfi
         apiUrl: config.NUVIO_API_URL, apikey: config.NUVIO_PUBLIC_ANON_KEY,
         accessToken: state.session.accessToken, userId: state.session.userId, profileId: targetId,
       });
+      if (signal?.aborted) return;
       showToast?.('✓ Perfil eliminado con éxito.', 'success');
       closeEditProfileModal(root);
       await refreshProfiles?.();
@@ -139,26 +142,26 @@ function bindDeleteButton({ root, state, config, client, showToast, refreshProfi
         selectProfile?.(state.profiles[0].profile_index ?? state.profiles[0].id);
       }
     } catch (delErr) {
-      showToast?.(`Error al eliminar perfil: ${delErr.message}`, 'error');
+      if (!signal?.aborted) showToast?.(`Error al eliminar perfil: ${delErr.message}`, 'error');
     } finally {
       btnDeleteModal.disabled = false;
       btnDeleteModal.innerHTML = '<i class="fa-regular fa-trash-can mr-1"></i> Eliminar';
     }
-  });
+  }, { signal });
 }
 
-function bindCreateForm({ root, state, config, client, showToast, refreshProfiles, selectProfile, recordAvatarUsage, onAvatarRecorded }) {
+function bindCreateForm({ root, state, config, client, showToast, refreshProfiles, selectProfile, recordAvatarUsage, onAvatarRecorded, signal }) {
   const formCreate = root.getElementById?.('formCreateProfile');
-  root.getElementById?.('btnCloseCreateProfileModal')?.addEventListener('click', () => closeCreateProfileModal(root));
-  root.getElementById?.('btnCancelCreateProfile')?.addEventListener('click', () => closeCreateProfileModal(root));
-  root.getElementById?.('btnPopoverAddProfile')?.addEventListener('click', () => openCreateProfileModal({ root, state, showToast }));
+  root.getElementById?.('btnCloseCreateProfileModal')?.addEventListener('click', () => closeCreateProfileModal(root), { signal });
+  root.getElementById?.('btnCancelCreateProfile')?.addEventListener('click', () => closeCreateProfileModal(root), { signal });
+  root.getElementById?.('btnPopoverAddProfile')?.addEventListener('click', () => openCreateProfileModal({ root, state, showToast }), { signal });
   root.getElementById?.('btnPromptCreateProfile')?.addEventListener('click', () => {
     root.getElementById('modalSelectProfilePrompt')?.classList.replace('flex', 'hidden');
     openCreateProfileModal({ root, state, showToast });
-  });
+  }, { signal });
   root.getElementById?.('btnCloseSelectProfileModal')?.addEventListener('click', () => {
     root.getElementById('modalSelectProfilePrompt')?.classList.replace('flex', 'hidden');
-  });
+  }, { signal });
 
   formCreate?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -178,6 +181,7 @@ function bindCreateForm({ root, state, config, client, showToast, refreshProfile
         apiUrl: config.NUVIO_API_URL, apikey: config.NUVIO_PUBLIC_ANON_KEY,
         accessToken, userId: state.session.userId, name, avatarUrl,
       });
+      if (signal?.aborted) return;
       recordCreatedProfileAvatar({ profile: created, avatarUrl, accessToken, recordUsage: recordAvatarUsage, onRecorded: onAvatarRecorded });
       showToast?.('✓ Perfil creado con éxito.', 'success');
       closeCreateProfileModal(root);
@@ -185,12 +189,12 @@ function bindCreateForm({ root, state, config, client, showToast, refreshProfile
       const newId = created.profile_index ?? created.id;
       if (newId) selectProfile?.(newId);
     } catch (createErr) {
-      showToast?.(`Error al crear perfil: ${createErr.message}`, 'error');
+      if (!signal?.aborted) showToast?.(`Error al crear perfil: ${createErr.message}`, 'error');
     } finally {
       if (btnSubmit) {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Crear Perfil';
       }
     }
-  });
+  }, { signal });
 }
