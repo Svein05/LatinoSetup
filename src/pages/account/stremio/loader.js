@@ -36,7 +36,7 @@ export function createStremioAccountLoader({ root, state, client, lifetime, sect
         view.activate('addons');
         renderReadFeedback(pending, { error: 'No se pudo cargar la cuenta de Stremio.', retry: () => { void load(); } });
       }
-    } finally { state.isLoadingProfile = false; if (!lifetime.signal.aborted) view.update(); }
+    } finally { state.isLoadingProfile = false; if (!lifetime.signal.aborted) view.render(); }
   }
   return { load, present };
 }

@@ -25,7 +25,7 @@ export function createPlatformAccountController(deps) {
     for (const id of ['accountAddonsListContainer', 'accountAioCard', 'accountSettingsContainer', 'avatarsCatalogContainer']) {
       root.getElementById(id)?.replaceChildren();
     }
-    root.querySelectorAll('[role="dialog"], [id^="modal"]').forEach(modal => {
+    root.querySelectorAll('[role="dialog"], .fixed[id^="modal"]').forEach(modal => {
       modal.classList.remove('flex'); modal.classList.add('hidden');
     });
     presentAccountPlatform(root, null);

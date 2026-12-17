@@ -31,9 +31,6 @@ function apiResponse(url, mode, payload) {
 }
 
 export async function prepareAccount(page, mode, { respond, respondExternal, beforeNavigate } = {}) {
-  await page.addInitScript(() => sessionStorage.setItem('nuvio_account_session_v1', JSON.stringify({
-    accessToken: 'synthetic-test-only', userId: 'synthetic-user', email: 'test@example.invalid',
-  })));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -51,6 +48,12 @@ export async function prepareAccount(page, mode, { respond, respondExternal, bef
   });
   await beforeNavigate?.();
   await page.goto('/account/');
+  const selector = page.getByRole('button', { name: 'Seleccionar Nuvio' });
+  await selector.waitFor();
+  await page.evaluate(() => sessionStorage.setItem('nuvio_account_session_v1', JSON.stringify({
+    accessToken: 'synthetic-test-only', userId: 'synthetic-user', email: 'test@example.invalid',
+  })));
+  await selector.click();
   await page.locator('#modalProfileCardsGrid [data-profile-id="1"]').click();
 }
 

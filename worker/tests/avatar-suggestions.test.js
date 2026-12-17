@@ -108,5 +108,5 @@ it.each([{ name: '' }, { name: 'x'.repeat(101) }, { url: 'javascript:alert(1)' }
 it('preserves the old Discord embed shape apart from explicit mention restrictions', () => {
   const { payload } = suggestionDiscordPayload({ mode: 'url', characterName: 'Hero', seriesName: 'Series', url: 'https://example.invalid/avatar.png' }, 1000);
   expect(payload.embeds[0]).toMatchObject({ title: '🎨 Nueva Sugerencia de Avatar', color: 16766073,
-    footer: { text: 'Nuvio Latino Setup • Aportes de la Comunidad' }, timestamp: '1970-01-01T00:00:01.000Z' });
+    footer: { text: 'Latino Setup • Aportes de la Comunidad' }, timestamp: '1970-01-01T00:00:01.000Z' });
 });

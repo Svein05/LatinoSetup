@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { isolateExternalServices } from './support/offline-services.js';
 import { prepareAccount } from './support/account.js';
 
-test('account login connects its form, clears the password and restores the session after reload', async ({ page }) => {
+test('account login connects its form, clears the password and returns to platform selection after logout', async ({ page }) => {
   await isolateExternalServices(page);
   await page.route('https://api.nuvio.tv/**', route => {
     const path = new URL(route.request().url()).pathname;
@@ -12,6 +12,7 @@ test('account login connects its form, clears the password and restores the sess
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
   });
   await page.goto('/account/');
+  await page.getByRole('button', { name: 'Seleccionar Nuvio' }).click();
   await page.locator('#accountEmail').fill('test@example.invalid');
   await page.locator('#accountPassword').fill('synthetic-private-password');
   await page.locator('#accountAuthForm button[type="submit"]').click();
@@ -20,11 +21,9 @@ test('account login connects its form, clears the password and restores the sess
   const session = await page.evaluate(() => sessionStorage.getItem('nuvio_account_session_v1'));
   expect(session).toContain('synthetic-token');
   expect(session).not.toContain('synthetic-private-password');
-  await page.reload();
-  await expect(page.locator('#accountDashboardView')).toBeVisible();
   await page.locator('#modalProfileCardsGrid [data-profile-id="1"]').click();
   await page.locator('#btnAccountLogout').click();
-  await expect(page.locator('#accountAuthView')).toBeVisible();
+  await expect(page.locator('#accountPlatformChoice')).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('nuvio_account_session_v1'))).toBeNull();
 });
 

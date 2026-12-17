@@ -27,11 +27,11 @@ describe('profiles section', () => {
       selectedProfileId: 1,
     };
 
-    renderProfilePopover({ root, state, resolveAvatarCdnUrl: u => `https://cdn/${u}` });
+    renderProfilePopover({ root, state, resolveAvatarCdnUrl: u => `https://cdn.example.com/${u}` });
 
     expect(countBadge.textContent).toBe('1/6');
     expect(list.innerHTML).toContain('Principal');
-    expect(list.innerHTML).toContain('https://cdn/avatar1.png');
+    expect(list.innerHTML).toContain('https://cdn.example.com/avatar1.png');
   });
 
   it('shows and closes select profile prompt modal', () => {

@@ -18,7 +18,7 @@ export function applyStremioAccount(state, { user, addons }) {
   state.originalInstalledAddons = structuredClone(state.installedAddons);
   state.profiles = [{ id: 0, name: user.email?.split('@')[0] || 'Mi cuenta' }];
   state.selectedProfileId = 0;
-  state.aioAddon = state.installedAddons.find(isAioMetadataAddon) || null;
+  state.aioAddon = state.installedAddons.find(addon => isAioMetadataAddon(addon)) || null;
   const url = state.aioAddon?.manifest_url || '';
   state.aioUuid = url.match(/\/stremio\/([^/]+)\/manifest\.json/)?.[1] || null;
   state.aioPassword = ''; state.aioConfig = null; state.originalAioConfig = null;

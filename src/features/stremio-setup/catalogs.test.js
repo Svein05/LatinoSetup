@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { availableStremioCatalogs, catalogKey, defaultStremioSelection, reconcileStremioSelection, installedCatalogBlocks, orderedCatalogBlocks, orderStremioDescriptors, METADATA_BLOCK, matchesStremioInstallation } from './index.js';
+import { availableStremioCatalogs, catalogKey, defaultStremioSelection, reconcileStremioSelection, installedCatalogBlocks, orderedCatalogBlocks, orderStremioDescriptors, applyCatalogAddonOrder, METADATA_BLOCK, matchesStremioInstallation } from './index.js';
 
 it('selects 28 unique default rows and puts connected Trakt recommendations first', () => {
   const template = JSON.parse(readFileSync('public/templates/MetadataLatino.json', 'utf8'));
@@ -24,6 +24,20 @@ it('hides addons with no home catalogs without deleting installed descriptors', 
   const ordered = orderStremioDescriptors([metadata, ...original], state);
   expect(ordered[0]).toBe(metadata); expect(ordered[1]).toBe(original[2]);
   expect(ordered).toHaveLength(4); expect(state.stremio.originalAddons).toHaveLength(3);
+});
+
+it('keeps catalog and addon ordering consistent while preserving noncatalog slots', () => {
+  const originalAddons = ['catalog-a', 'streams', 'catalog-b'].map(id => ({
+    transportUrl: `https://${id}.example/manifest.json`,
+    manifest: { id, catalogs: id === 'streams' ? [] : [{ id: 'home', type: 'movie' }] },
+  }));
+  const [a, streams, b] = originalAddons.map(addon => addon.transportUrl);
+  const state = { stremio: { originalAddons }, profileAddons: [a, streams, b].map(url => ({ url })) };
+  applyCatalogAddonOrder(state, [METADATA_BLOCK, b, a]);
+  expect(state.profileAddons.map(addon => addon.url)).toEqual([b, streams, a]);
+  expect(orderedCatalogBlocks(state).map(block => block.key)).toEqual([METADATA_BLOCK, b, a]);
+  const descriptors = [originalAddons[2], originalAddons[1], originalAddons[0]];
+  expect(orderStremioDescriptors(descriptors, state)).toEqual(descriptors);
 });
 
 it('readback accepts normalized fields but rejects changed identities, order or catalog types', () => {
