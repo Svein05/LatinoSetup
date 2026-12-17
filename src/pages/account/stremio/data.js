@@ -13,13 +13,11 @@ export function accountStremioAddons(descriptors) {
 }
 
 export function applyStremioAccount(state, { user, addons }) {
-  state.stremioUser = user;
   state.stremioBaseline = structuredClone(addons);
   state.installedAddons = accountStremioAddons(addons);
   state.originalInstalledAddons = structuredClone(state.installedAddons);
-  state.profiles = [{ id: 0, name: user.email?.split('@')[0] || 'Mi cuenta', avatar_url: safeImageUrl(user.avatar) }];
+  state.profiles = [{ id: 0, name: user.email?.split('@')[0] || 'Mi cuenta' }];
   state.selectedProfileId = 0;
-  state.selectedAvatarUrl = state.originalAvatarUrl = state.profiles[0].avatar_url;
   state.aioAddon = state.installedAddons.find(isAioMetadataAddon) || null;
   const url = state.aioAddon?.manifest_url || '';
   state.aioUuid = url.match(/\/stremio\/([^/]+)\/manifest\.json/)?.[1] || null;

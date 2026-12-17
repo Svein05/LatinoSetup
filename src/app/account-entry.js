@@ -13,7 +13,7 @@ import { initPasswordToggles } from '../shared/ui/password-toggle.js';
 import { createAvatarPathsClient } from '../integrations/worker/avatar-paths-client.js';
 import { repairProfileAvatars } from '../workflows/repair-profile-avatars.js';
 import { connectStremio, readStremioAddons, writeStremioAddons } from '../integrations/stremio/configuration.js';
-import { readStremioUser, readStremioLibrary, writeStremioAvatar } from '../integrations/stremio/account.js';
+import { readStremioUser, readStremioLibrary } from '../integrations/stremio/account.js';
 
 const avatarPaths = createAvatarPathsClient({ baseUrl: CONFIG.WORKER_API_URL });
 
@@ -22,7 +22,7 @@ export const accountController = createPlatformAccountController({
   config: CONFIG,
   services: { ...accountServices, Sortable: globalThis.Sortable },
   stremio: { connect: connectStremio, readAddons: readStremioAddons, writeAddons: writeStremioAddons,
-    readUser: readStremioUser, readLibrary: readStremioLibrary, writeAvatar: writeStremioAvatar },
+    readUser: readStremioUser, readLibrary: readStremioLibrary },
   setupPasswordToggles: initPasswordToggles,
   showToast: (message, type = 'info') => showToast(message, {
     type, containerId: 'latToastContainer', createContainer: true,

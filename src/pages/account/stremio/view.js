@@ -3,7 +3,7 @@ import { updateUndoButtonUI } from '../account-undo.js';
 import { renderReadFeedback } from '../read-feedback.js';
 
 export function createStremioAccountView({ root, state, sections }) {
-  const locked = () => Boolean(state.stremioPendingAddons || state.stremioPendingAvatar);
+  const locked = () => Boolean(state.stremioPendingAddons);
   function update() {
     updateSaveButtonUI(root, state); updateUndoButtonUI(root, state);
     const busy = state.isSaving || state.isLoadingProfile;
@@ -19,14 +19,12 @@ export function createStremioAccountView({ root, state, sections }) {
         error: state.loadErrors?.addons ? 'No se pudo cargar la cuenta de Stremio.' : '', retry: () => sections.reload?.(),
       })) sections.addons.render();
     }
-    if (state.activeSection === 'avatars') sections.avatars.render();
     if (state.activeSection === 'aiometadata') sections.metadata.render();
     root.getElementById('sidebarActiveName').textContent = state.profiles[0]?.name || 'Mi cuenta';
-    root.getElementById('sidebarActiveAvatar').src = state.profiles[0]?.avatar_url || '/assets/icons/avatar-placeholder.svg';
     update();
   }
   function activate(section) {
-    if (state.isSaving || !['overview', 'avatars', 'addons', 'aiometadata'].includes(section)) return;
+    if (state.isSaving || !['overview', 'addons', 'aiometadata'].includes(section)) return;
     state.activeSection = section;
     root.querySelectorAll('.account-nav-btn').forEach(button => button.classList.toggle('is-active', button.dataset.section === section));
     root.querySelectorAll('.account-section-pane').forEach(pane => pane.classList.toggle('is-active', pane.id === `sectionPane-${section}`));

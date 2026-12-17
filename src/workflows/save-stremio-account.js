@@ -1,6 +1,5 @@
 import { prepareStremioAccountAddons } from './prepare-stremio-account-addons.js';
 import { saveStremioAccountAddons } from './save-stremio-account-addons.js';
-import { saveStremioAccountAvatar } from './save-stremio-account-avatar.js';
 import { saveAccountAioMetadata } from './save-account-aiometadata.js';
 
 export async function saveStremioAccount(context) {
@@ -17,10 +16,6 @@ export async function saveStremioAccount(context) {
       ui.progress('Guardando y comprobando addons…', 30);
       const saved = await saveStremioAccountAddons({ state, client, expected, signal });
       ui.addonsSaved(saved);
-    }
-    if (state.dirty.avatar) {
-      ui.progress('Guardando y comprobando avatar…', 55);
-      await saveStremioAccountAvatar({ state, client, resolveAvatar: context.resolveAvatar, signal });
     }
     if (state.dirty.aiometadata) {
       ui.progress('Guardando AIOMetadata…', 80);

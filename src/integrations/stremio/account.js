@@ -15,12 +15,3 @@ export async function readStremioLibrary(session, signal) {
   if (!Array.isArray(items)) throw new Error('No se pudo leer la biblioteca de Stremio.');
   return items;
 }
-
-export async function writeStremioAvatar(session, user, avatar, signal) {
-  try {
-    await requestStremio('saveUser', { ...user, authKey: session.authKey, avatar }, signal);
-  } catch (error) {
-    error.outcome = error.confirmedRejection ? 'rejected' : 'unknown';
-    throw error;
-  }
-}

@@ -8,11 +8,17 @@ export function presentAccountPlatform(root, platform) {
   const auth = root.getElementById('accountAuthView');
   if (auth) {
     auth.querySelector('h2').textContent = `Tu cuenta de ${name}`;
-    auth.querySelector('p').textContent = 'Administra tu cuenta, tus avatares y tus addons.';
+    auth.querySelector('p').textContent = stremio ? 'Administra tu cuenta y tus addons.' : 'Administra tu cuenta, tus avatares y tus addons.';
     auth.querySelector('label[for="accountPassword"]').textContent = `Contraseña de ${name}`;
   }
   const settings = root.querySelector('[data-section="settings"]');
   if (settings) settings.hidden = stremio;
+  const avatars = root.querySelector('[data-section="avatars"]');
+  if (avatars) avatars.hidden = stremio;
+  const avatarPane = root.getElementById('sectionPane-avatars');
+  if (avatarPane) avatarPane.hidden = stremio;
+  const profileAvatar = root.getElementById('sidebarActiveAvatar');
+  if (profileAvatar) profileAvatar.hidden = stremio;
   const plugins = root.getElementById('metricPluginsCount')?.parentElement?.parentElement;
   if (plugins) { plugins.hidden = stremio; plugins.parentElement.classList.toggle('account-stremio-metrics', stremio); }
   const trigger = root.getElementById('btnAccountProfileTrigger');
@@ -21,8 +27,6 @@ export function presentAccountPlatform(root, platform) {
   if (chevron) chevron.hidden = stremio;
   const refresh = root.getElementById('btnAccountRefreshAddons');
   if (refresh) refresh.title = `Recargar lista desde ${name}`;
-  const avatar = root.getElementById('avatarOriginalPreview')?.parentElement;
-  if (avatar) avatar.title = `Avatar actual en ${name}`;
   const profileNotice = root.getElementById('overviewTmdbNotice');
   if (profileNotice && stremio) profileNotice.classList.add('hidden');
   root.querySelectorAll('.account-section-pane').forEach(pane => pane.classList.toggle('is-active', pane.id === 'sectionPane-overview'));
