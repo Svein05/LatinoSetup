@@ -9,6 +9,7 @@ import { optimizedImages } from '../scripts/optimized-images.js';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const pages = ['index', 'configuration/index', 'account/index', 'documentation/index', 'modder/index'];
+const headers = { 'Permissions-Policy': 'local-network-access=(), local-network=(), loopback-network=()' };
 
 export default defineConfig({
   appType: 'mpa',
@@ -18,7 +19,8 @@ export default defineConfig({
   publicDir: path.join(repository, 'public'),
   plugins: [htmlFragments(path.join(repository, 'src')), siteSeo(repository, process.env.SITE_ENV), optimizedImages(repository), excludePrivateConfiguration(),
     publicResources(repository)],
-  server: { fs: { allow: [repository] } },
+  server: { headers, fs: { allow: [repository] } },
+  preview: { headers },
   build: {
     outDir: path.join(repository, 'dist'),
     emptyOutDir: true,
