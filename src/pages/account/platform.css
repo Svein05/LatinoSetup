@@ -10,7 +10,7 @@
 .account-platform-options > button:hover { border-color: rgb(255 212 121 / .6); background: rgb(255 255 255 / .06); transform: translateY(-2px); }
 .account-platform-options > button:focus-visible { outline: 2px solid #ffd479; outline-offset: 4px; }
 .account-platform-options img { width: 155px; max-width: 100%; height: 48px; object-fit: contain; }
-.account-platform-options > button > span:last-child { font-size: 13px; font-weight: 600; }
+.account-platform-options > button > .lat-capsule-btn { width: min(100%, 14rem); padding-inline: .75rem; }
 .account-stremio-brand { display: flex; align-items: center; gap: 8px; }
 .account-stremio-brand img:first-child { width: 26px; }
 .account-stremio-brand img:last-child { width: 125px; }
